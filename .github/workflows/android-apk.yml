@@ -36,15 +36,15 @@ jobs:
         working-directory: android-app
         run: gradle assembleRelease --no-daemon
 
-      - name: Prepara il file
-        run: cp android-app/app/build/outputs/apk/release/app-release.apk ATELIER.apk
-
-      - name: Pubblica l'APK nelle Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: ATELIER per Android (ultima versione)
-          body: |
-            APK per l'installazione diretta su Android (fuori dagli store). L'app apre il sito ATELIER a schermo intero, quindi si aggiorna da sola a ogni modifica del sito: questo file va riscaricato solo se cambia il progetto Android.
-          files: ATELIER.apk
-          make_latest: true
+      - name: Pubblica l'APK sul sito
+        run: |
+          mkdir -p app
+          rm -f app/Atelier-*.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk "app/Atelier-${GITHUB_RUN_NUMBER}.apk"
+          printf '{"build":%s,"apk":"Atelier-%s.apk"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" > app/version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app
+          git commit -m "App Android: build ${GITHUB_RUN_NUMBER}"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
