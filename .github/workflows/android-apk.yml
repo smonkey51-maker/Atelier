@@ -41,6 +41,8 @@ jobs:
           mkdir -p app
           rm -f app/Atelier-*.apk
           cp android-app/app/build/outputs/apk/release/app-release.apk "app/Atelier-${GITHUB_RUN_NUMBER}.apk"
+          # Stesso file con un nome fisso, per un link che non cambia mai (git tiene una sola copia).
+          cp "app/Atelier-${GITHUB_RUN_NUMBER}.apk" app/Atelier.apk
           printf '{"build":%s,"apk":"Atelier-%s.apk"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" > app/version.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
