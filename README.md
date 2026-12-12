@@ -77,7 +77,7 @@ Il titolo dell'impegno viene confrontato con queste parole (iniziano con il test
 ## App Android (APK)
 `android-app/` contiene un piccolo progetto Android che apre il sito ATELIER a schermo intero (Trusted Web Activity: usa Chrome, quindi accesso con Google, vibrazione e funzionamento offline sono quelli del sito). Non serve Android Studio: lo costruisce GitHub (`.github/workflows/android-apk.yml`).
 
-**Scaricarlo, senza token:** la Action pubblica l'APK nella cartella `app/` del sito. Dal telefono apri `https://atelier-personal-wardrobe.vercel.app/app/version.json`, leggi il nome del file (per esempio `Atelier-12.apk`) e scaricalo da `https://atelier-personal-wardrobe.vercel.app/app/Atelier-12.apk`. Android chiederà di consentire l'installazione da questa fonte. L'APK è pubblico, ma i dati restano dietro l'accesso Google del sito.
+**Scaricarlo, senza token:** la Action pubblica l'APK nella cartella `app/` del sito. Dal telefono scarica l'ultima build da `https://atelier-personal-wardrobe.vercel.app/app/Atelier.apk`, un indirizzo che non cambia. `/app/version.json` dice il numero della build e il nome con numero (per esempio `Atelier-12.apk`), che resta solo per l'ultima. Android chiederà di consentire l'installazione da questa fonte. L'APK è pubblico, ma i dati restano dietro l'accesso Google del sito.
 
 **Aggiornamenti:** il contenuto dell'app è il sito, quindi si aggiorna da solo a ogni modifica, senza token. L'APK va riscaricato solo se cambia `android-app/`: in quel caso la build sale di numero e `version.json` lo indica.
 
