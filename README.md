@@ -115,3 +115,7 @@ Quando un capo non ha una fotografia (aggiunto a mano, da un look descritto a pa
 - **Il Diario di Stile**: i look indossati giorno per giorno (da «Indosso questo»), con giorni registrati, capi indossati e il capo più scelto.
 - **Suggerimenti** sotto il meteo: consigli sul clima (strati, pioggia, escursione termica) e sugli impegni, calcolati sul dispositivo.
 - **Ritaglio AI degli sfondi complessi** (`/api/cutout`, OpenAI con sfondo trasparente e fedeltà alta all'originale; modello cambiabile con `CUTOUT_MODEL`): quando lo scontorno sul dispositivo non riesce (letti, pavimenti), la foto va in coda e viene ritagliata in background dopo l'accesso Google, massimo 40 al giorno, pochi centesimi a foto. L'originale resta sul dispositivo («Ripristina originali»). Si può spegnere dal Profilo o dalla pagina Aggiungi; «Ritaglio AI delle foto esistenti» nel Caveau ritaglia quelle già salvate.
+
+## Bundle
+
+`index.html` carica tre file generati: `atelier.min.css`, `atelier-core.min.js` e `atelier-extra.min.js` (fogli di stile e script uniti e minimizzati nell'ordine di prima). I sorgenti restano nel repo; dopo ogni modifica va rilanciato `node tools/bundle.mjs` e, se cambia il contenuto, va alzato `?v=` in `index.html` e `sw.js`.
