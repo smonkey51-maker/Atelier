@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'app.atelier.wardrobe'
-    compileSdk 34
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId 'app.atelier.wardrobe'
-        minSdk 23
-        targetSdk 34
+        minSdk 26
+        targetSdk 37
         // Ogni build su GitHub ha un numero più alto, così l'APK nuovo si installa sopra il vecchio
         versionCode = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.0'
@@ -29,8 +29,19 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+
+    // Controllo statico: risorse inutilizzate e problemi gravi fanno fallire la verifica.
+    lint {
+        enable 'UnusedResources'
+        abortOnError = true
+        checkReleaseBuilds = false
+        warningsAsErrors = false
+        lintConfig = file('lint.xml')
     }
 
     compileOptions {
@@ -40,5 +51,5 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
 }
