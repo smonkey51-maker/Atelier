@@ -2,7 +2,8 @@ name: Prova su emulatore (Atelier)
 
 on:
   push:
-    branches: [claude/atelier-crash]
+    branches-ignore: [claude/apple-music-design-s5cqw0]
+    paths: ['android-app/**', '.github/workflows/emulatore-atelier.yml']
 
 jobs:
   emulatore:
@@ -33,5 +34,7 @@ jobs:
             adb logcat -c
             adb shell am start -W -n app.atelier.wardrobe/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 20
-            adb logcat -d -s AndroidRuntime:E ActivityManager:W DEBUG:F System.err:W '*:F' | head -80
-            adb shell pidof app.atelier.wardrobe || echo "PROCESSO NON ATTIVO"
+            adb logcat -d -s AndroidRuntime:E | head -60 > crash.txt
+            cat crash.txt
+            if grep -q "FATAL EXCEPTION" crash.txt; then echo "L'app è andata in crash all'avvio"; exit 1; fi
+            adb shell pidof app.atelier.wardrobe
