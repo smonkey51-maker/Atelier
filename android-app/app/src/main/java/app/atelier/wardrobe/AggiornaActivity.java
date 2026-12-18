@@ -46,13 +46,22 @@ public class AggiornaActivity extends Activity {
         }
     }
 
+    /** Copia un flusso in un altro (readAllBytes/transferTo richiedono Android 13). */
+    static void copia(InputStream in, OutputStream out) throws java.io.IOException {
+        byte[] blocco = new byte[16384];
+        int n;
+        while ((n = in.read(blocco)) > 0) out.write(blocco, 0, n);
+    }
+
     /** Legge version.json: {"build":14,"apk":"Atelier-14.apk"}. Da chiamare fuori dal thread principale. */
     static JSONObject leggiVersione() throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(SITO + "version.json?t=" + System.currentTimeMillis()).openConnection();
         c.setConnectTimeout(8000);
         c.setReadTimeout(8000);
         try (InputStream in = c.getInputStream()) {
-            return new JSONObject(new String(in.readAllBytes(), "UTF-8"));
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            copia(in, buf);
+            return new JSONObject(buf.toString("UTF-8"));
         } finally {
             c.disconnect();
         }
@@ -143,7 +152,7 @@ public class AggiornaActivity extends Activity {
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(30000);
                 try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
-                    in.transferTo(out);
+                    copia(in, out);
                 } finally {
                     c.disconnect();
                 }
