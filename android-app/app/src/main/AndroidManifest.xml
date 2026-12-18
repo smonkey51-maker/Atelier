@@ -43,5 +43,11 @@
                 <data android:scheme="https" android:host="atelier-personal-wardrobe.vercel.app" />
             </intent-filter>
         </activity>
+
+        <!-- Richiesta da LauncherActivity (la attiva o disattiva per nome); senza, l'app si chiude all'avvio. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:enabled="false"
+            android:exported="true" />
     </application>
 </manifest>
