@@ -3,3 +3,4 @@
 # componenti per nome): se R8 li rinomina l'app va in crash all'avvio.
 -keep class com.google.androidbrowserhelper.** { *; }
 -keepattributes SourceFile, LineNumberTable
+-keep class app.atelier.wardrobe.** { *; }
