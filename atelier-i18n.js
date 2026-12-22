@@ -230,17 +230,19 @@
     requestAnimationFrame(()=>{scheduled=false;walk();});
   }
   function init(){
-    const header=document.querySelector('.top-inner');
+    const header=document.querySelector('.top');
     if(!header)return;
     const toggle=document.createElement('button');
     toggle.id='atelierLanguage';toggle.type='button';toggle.className='atelier-language';
-    header.append(toggle);
+    const profile=document.getElementById('profileBtn');
+    if(profile)header.insertBefore(toggle,profile);else header.append(toggle);
     toggle.addEventListener('click',()=>{
       lang=lang==='it'?'en':'it';localStorage.setItem(KEY,lang);
       walk();document.dispatchEvent(new CustomEvent('atelier:languagechange',{detail:{language:lang}}));
     });
     const observer=new MutationObserver(records=>{
-      if(busy)return;
+      // In italiano il testo è già quello del codice: nessuna scansione del documento a ogni render.
+      if(busy||lang==='it')return;
       if(records.some(r=>r.type==='childList'||r.type==='characterData'||(r.type==='attributes'&&attrNames.includes(r.attributeName))))schedule();
     });
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames});

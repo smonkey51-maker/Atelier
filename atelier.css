@@ -351,3 +351,8 @@ input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; min-hei
 .tab[aria-selected="true"] { flex: 0 0 auto; padding: 0 10px; gap: 6px; }
 .tab[aria-selected="true"] .nav-text { font-size: 12px; }
 .tabs { gap: 0; }
+
+/* Selettore lingua IT/EN nell'header, accanto al profilo */
+.atelier-language { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 6px; margin-right: 8px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--muted); font: 600 11px/1 var(--text); letter-spacing: .04em; cursor: pointer; }
+.atelier-language span { padding: 4px 6px; border-radius: var(--r-pill); }
+.atelier-language span.on { background: var(--dark); color: var(--dark-ink); }
