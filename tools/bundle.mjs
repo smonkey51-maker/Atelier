@@ -1,0 +1,21 @@
+// Unisce e minimizza i fogli di stile e gli script dell'app in tre file (atelier.min.css,
+// atelier-core.min.js, atelier-extra.min.js). L'ordine è quello di prima: cambia solo il numero
+// di richieste e il peso. Da rilanciare dopo ogni modifica ai sorgenti: node tools/bundle.mjs
+import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const minify = (text, loader) =>
+  execFileSync("npx", ["--yes", "esbuild@0.25.5", "--minify", `--loader=${loader}`], { input: text, maxBuffer: 64 << 20 }).toString();
+
+const css = ["atelier"];
+// Gli script che partono subito (senza defer), nell'ordine in cui comparivano in index.html.
+const core = ["app", "plan", "drive-sync"];
+// Quelli con defer, che partono dopo, sempre in ordine.
+const extra = ["atelier-i18n", "atelier-theme", "atelier-studio", "atelier-views"];
+
+const join = (names, ext, sep) => names.map((n) => read(`${n}.${ext}`)).join(sep);
+writeFileSync(new URL("../atelier.min.css", import.meta.url), minify(join(css, "css", "\n"), "css"));
+writeFileSync(new URL("../atelier-core.min.js", import.meta.url), minify(join(core, "js", "\n;\n"), "js"));
+writeFileSync(new URL("../atelier-extra.min.js", import.meta.url), minify(join(extra, "js", "\n;\n"), "js"));
+console.log("Bundle aggiornati");

@@ -1,0 +1,23 @@
+name: Verifica app Android
+
+on:
+  push:
+    branches-ignore: [claude/apple-music-design-s5cqw0]
+    paths: ['android-app/**', '.github/workflows/verifica-android.yml']
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compila e controlla
+        working-directory: android-app
+        run: ./gradlew lintDebug assembleRelease --no-daemon --stacktrace
+      - name: Rapporto del controllo statico
+        if: failure()
+        run: cat android-app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true

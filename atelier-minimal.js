@@ -80,6 +80,58 @@
   document.addEventListener('atelier:languagechange', sync);
   document.addEventListener('click', e => { const g = e.target.closest('[data-v2-go]'); if (g) showTab(g.dataset.v2Go); });
 
+  /* Riquadri delle categorie in cima al Guardaroba: filtrano l'elenco dei capi */
+  const CAT_FILTER = { Maglieria: 'Maglieria', Camicie: 'Camicie e T-shirt', Capispalla: 'Giacche e capispalla', Pantaloni: 'Pantaloni e jeans', Scarpe: 'Scarpe', Accessori: 'Accessori' };
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.atelier-category[data-category]');
+    if (!t) return;
+    const key = CAT_FILTER[t.dataset.category];
+    const chip = key && [...document.querySelectorAll('#chips [data-filter]')].find(c => c.dataset.filter === key);
+    if (!chip) { toast(document.documentElement.lang === 'en' ? 'No items in this category yet' : 'Ancora nessun capo in questa categoria'); return; }
+    chip.click();
+    setTimeout(() => document.querySelector('#wardrobe')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  });
+
+  /* Filtro di categoria attivo: un'unica etichetta «Sopra ✕» sopra l'elenco (le chip sono nascoste) */
+  function syncActiveFilter() {
+    const pressed = document.querySelector('#chips [data-filter][aria-pressed="true"]');
+    let pill = document.getElementById('v2ActiveFilter');
+    if (!pressed || pressed.dataset.filter === 'Tutti') { pill?.remove(); return; }
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'v2ActiveFilter'; pill.type = 'button'; pill.className = 'chip'; pill.setAttribute('aria-pressed', 'true');
+      document.querySelector('#wardrobe')?.before(pill);
+    }
+    const label = (pressed.firstChild?.textContent || pressed.textContent).trim();
+    pill.textContent = label + '  ✕';
+    pill.setAttribute('aria-label', (document.documentElement.lang === 'en' ? 'Remove filter ' : 'Rimuovi il filtro ') + label);
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#v2ActiveFilter')) { document.querySelector('#chips [data-filter="Tutti"]')?.click(); }
+    setTimeout(syncActiveFilter, 40);
+  });
+  const chipsBox = document.getElementById('chips');
+  if (chipsBox) new MutationObserver(syncActiveFilter).observe(chipsBox, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'], childList: true });
+
+  /* Profilo: sezioni che si aprono una alla volta (tutto il Profilo sta in una vista) */
+  document.addEventListener('click', e => {
+    const h = e.target.closest('#profileBody .studio-card > h2');
+    if (!h) return;
+    const card = h.parentElement, open = !card.classList.contains('is-open');
+    document.querySelectorAll('#profileBody .studio-card.is-open').forEach(c => c.classList.remove('is-open'));
+    card.classList.toggle('is-open', open);
+    h.setAttribute('aria-expanded', String(open));
+    if (open) setTimeout(() => card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
+  });
+  new MutationObserver(() => document.querySelectorAll('#profileBody .studio-card > h2:not([role])').forEach(h => { h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', 'false'); }))
+    .observe(document.getElementById('profileBody') || document.body, { childList: true });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#profileBody .studio-card > h2')) { e.preventDefault(); e.target.click(); } });
+
+  /* Barra superiore: trasparente sopra la foto della Home, piena quando si scorre oltre */
+  const onScroll = () => document.body.classList.toggle('is-scrolled', window.scrollY > window.innerHeight * 0.55);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   function init() {
     initWardrobe();
     const body = $('#profileBody');

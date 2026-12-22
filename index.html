@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <script>try{var c=localStorage.getItem("atelier_theme")||"light";document.documentElement.dataset.theme=c==="light"||(c==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}catch(e){}</script>
-  <meta name="theme-color" content="#f5f1ea">
+  <script>try{var c=localStorage.getItem("atelier_theme")||"auto";document.documentElement.dataset.theme=c==="light"||(c==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark"}catch(e){}</script>
+  <meta name="theme-color" content="#f5f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191a17" media="(prefers-color-scheme: dark)">
   <title>PRADA ATELIER · Personal Wardrobe</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
@@ -16,29 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="PRADA ATELIER">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-600-normal.woff2">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/wardrobe-experience.css">
-  <link rel="stylesheet" href="/atelier-tools.css">
-  <link rel="stylesheet" href="/atelier-redesign.css">
-  <link rel="stylesheet" href="/atelier-clean.css">
-  <link rel="stylesheet" href="/atelier-inspired.css">
-  <link rel="stylesheet" href="/atelier-dark.css">
-  <link rel="stylesheet" href="/atelier-flat.css">
-  <link rel="stylesheet" href="/atelier-premium.css">
-  <link rel="stylesheet" href="/atelier-v3.css">
-  <link rel="stylesheet" href="/atelier-v3-features.css">
-  <link rel="stylesheet" href="/atelier-account-hidden.css">
-  <link rel="stylesheet" href="/atelier-i18n.css">
-  <link rel="stylesheet" href="/atelier-ios.css">
-  <link rel="stylesheet" href="/atelier-feel.css">
-  <link rel="stylesheet" href="/atelier-theme.css">
-  <link rel="stylesheet" href="/atelier-minimal.css">
-  <link rel="stylesheet" href="/atelier-palette.css">
-  <link rel="stylesheet" href="/atelier-v2.css">
-  <link rel="stylesheet" href="/atelier-euganeo.css">
-  <link rel="stylesheet" href="/atelier-prada.css">
-  <link rel="stylesheet" href="/atelier-editorial.css">
-  <link rel="stylesheet" href="/atelier-reference.css">
+  <link rel="stylesheet" href="/atelier.min.css?v=3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..600;1,400..500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -130,7 +109,7 @@
           <div id="idea"></div>
           <div class="actions">
             <button class="btn" id="wearIdea">Indossa questo look</button>
-            <button class="btn secondary" id="anotherIdea">Cambia look</button>
+            <button class="btn secondary" id="anotherIdea" aria-label="Cambia look" title="Cambia look">Cambia look</button>
           </div>
           <div class="manual">
             <label for="inspoName">Ispirazione di stile</label>
@@ -311,24 +290,8 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/atelier-v3-layout.js" defer></script>
-  <script src="/app.js"></script>
-  <script src="/wardrobe-experience.js" defer></script>
-  <script src="/atelier-tools.js" defer></script>
-  <script src="/plan.js"></script>
-  <script src="/atelier-v3-features.js"></script>
-  <script src="/atelier-v3-week.js"></script>
+  <script src="/atelier-extra.min.js?v=2" defer></script>
+  <script src="/atelier-core.min.js?v=2"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="/drive-sync.js"></script>
-  <script src="/atelier-i18n.js" defer></script>
-  <script src="/atelier-ios.js" defer></script>
-  <script src="/atelier-studio.js" defer></script>
-  <script src="/atelier-feel.js" defer></script>
-  <script src="/atelier-theme.js" defer></script>
-  <script src="/atelier-minimal.js" defer></script>
-  <script src="/atelier-v2.js" defer></script>
-  <script src="/atelier-euganeo.js" defer></script>
-  <script src="/atelier-editorial.js" defer></script>
-  <script src="/atelier-reference.js" defer></script>
 </body>
 </html>
