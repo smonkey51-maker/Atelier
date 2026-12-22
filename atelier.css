@@ -146,7 +146,8 @@ button.look-fav { background: transparent; }
 button.atelier-category { border-radius: var(--r-l); }
 button.dropzone { border-radius: var(--r-xl); }
 /* Pannello account in cima: una card, non una striscia */
-.account { margin: 0 var(--pad) 12px; }
+/* Il login sta nel Profilo: il pannello in alto non si mostra (i suoi pulsanti restano nel DOM) */
+.account { display: none; }
 .account-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); }
 .account-text { flex: 1 1 200px; }
 .account:not([hidden]) .btn { flex: 0 0 auto; }
@@ -343,6 +344,59 @@ dd { margin: 0; }
 /* Hero duplicata: il titolo c'è già nell'intestazione di Oggi */
 .atelier-editorial-hero, .atelier-hero-top, .atelier-home-kicker, .atelier-context { display: none; }
 
+/* Statistiche: grafico a ciambella e schede */
+.v2-donut { position: relative; width: 150px; height: 150px; margin: 8px auto 4px; }
+.v2-donut svg { width: 100%; height: 100%; }
+.v2-donut-t { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.v2-donut-t b { font-family: var(--serif); font-size: 30px; font-weight: 500; }
+.v2-donut-t small { color: var(--muted); font-size: 12px; }
+.v2-usage { display: grid; gap: 12px; }
+.v2-stats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.v2-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); }
+.v2-stat b { font-family: var(--serif); font-size: 26px; font-weight: 500; }
+.v2-stat span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.v2-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.v2-bars li { display: grid; grid-template-columns: 110px 1fr 36px; align-items: center; gap: 10px; font-size: 14px; }
+.v2-bars i { display: block; height: 10px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--accent) var(--w), var(--surface-3) var(--w)); }
+.v2-bars b { text-align: right; font-weight: 600; }
+.v2-insights, .v2-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.v2-insights button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--surface); border-radius: var(--r-m); text-align: left; min-height: 0; border: 1px solid var(--line); }
+.v2-insights span { display: grid; gap: 2px; }
+.v2-insights small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.v2-row-thumb { width: 52px; height: 64px; flex: none; border-radius: var(--r-xs); overflow: hidden; }
+.v2-row-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.v2-period { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
+.v2-period select { width: auto; min-height: 40px; }
+
+/* Profilo: checkbox e voci a riga */
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; min-height: 0; padding: 0; flex: none; accent-color: var(--accent); box-shadow: none; }
+.studio-toggle { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.studio-toggle:last-child { border-bottom: 0; }
+.studio-toggle span { display: grid; gap: 2px; font-size: 15px; }
+.studio-toggle small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.studio-link { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); min-height: 0; text-align: left; font-weight: 400; }
+.studio-link:last-child { border-bottom: 0; }
+.studio-link span { display: grid; gap: 2px; font-size: 15px; }
+.studio-link small { color: var(--muted); font-size: 13px; }
+.studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.studio-grid label { margin: 0; }
+.studio-card { display: grid; gap: 10px; padding: 20px; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); margin: 0 0 14px; }
+.studio-card > h3 { font-size: 22px; margin-bottom: 4px; }
+.studio-card .small { margin: 0; }
+.studio-card .v2-seg { margin: 0; }
+.row-chev { width: 18px; height: 18px; color: var(--muted); flex: none; }
+
+/* Diario */
+.diary-month { font-size: 22px; margin: 22px 0 10px; }
+.diary-day { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 14px; margin: 0 0 10px; border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--line); }
+.diary-date { display: grid; justify-items: center; align-content: start; }
+.diary-date strong { font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1; }
+.diary-date small { color: var(--muted); font-size: 12px; text-transform: capitalize; }
+.diary-look { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.diary-piece { flex: 0 0 64px; width: 64px; height: 80px; padding: 0; border-radius: var(--r-s); overflow: hidden; background: var(--surface-3); min-height: 0; }
+.diary-img { width: 100%; height: 100%; object-fit: cover; }
+.diary-day > p { grid-column: 2; }
+
 /* ---------- Schermi larghi: contenuto centrato, barra invariata ---------- */
 @media (min-width: 900px) {
   main { max-width: 880px; }
@@ -355,3 +409,16 @@ dd { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+/* Oggi: capi lavati / in lavatrice (mini-card) */
+.mini { display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: var(--r-m); }
+.mini > img, .mini .mini-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.mini-body { display: grid; gap: 6px; padding: 8px 10px 10px; min-width: 0; }
+.mini-body strong { font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.mini-body .btn { position: static; min-height: 32px; padding: 6px 10px; font-size: 12px; width: 100%; }
+
+/* Oggi: sezione ispirazione sotto il look (pulsanti non escono dalla card) */
+.inspo-row, form[id*="inspo"], .inspo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+form:has(#inspoBtn) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+form:has(#inspoBtn) > label { grid-column: 1 / -1; }
+form:has(#inspoBtn) .btn { width: 100%; justify-self: stretch; white-space: normal; min-height: 44px; }

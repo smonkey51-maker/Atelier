@@ -10,120 +10,6 @@
   const aiOn = key => localStorage.getItem(key) !== '0';
   const chevron = '<svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
-  /* ---------- Navigazione: profilo e diario non sono nella barra in basso ---------- */
-
-  const coreShowTab = showTab;
-  showTab = function (name) {
-    coreShowTab(name);
-    $('#profileBtn')?.classList.toggle('active', name === 'profile' || name === 'diary');
-    if (name === 'profile') renderProfile();
-    if (name === 'diary') renderDiary();
-  };
-  $('#profileBtn')?.addEventListener('click', () => showTab('profile'));
-  document.addEventListener('click', e => {
-    const back = e.target.closest('[data-back]');
-    if (back) showTab(back.dataset.back);
-    const go = e.target.closest('[data-go-section]');
-    if (!go) return;
-    if (go.dataset.goSection === 'diary') showTab('diary');
-    if (go.dataset.goSection === 'iconic') { showTab('wardrobe'); setTimeout(() => $('[data-availability="fav"]')?.click(), 0); }
-  });
-
-  /* ---------- Profilo Sartoriale ---------- */
-
-  const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-  const FITS = [['slim', 'Slim'], ['regular', 'Regular'], ['relaxed', 'Relaxed']];
-  const card = (title, body) => '<section class="studio-card"><h2>' + title + '</h2>' + body + '</section>';
-
-  function renderProfile() {
-    const box = $('#profileBody');
-    if (!box || $('#view-profile').classList.contains('hidden')) return;
-    const p = profile();
-    const signed = !!window.atelierToken?.();
-    const email = localStorage.getItem('atelier_google_email') || '';
-    const account = signed
-      ? '<p class="small">Collegato come ' + esc(email || 'account Google') + '. I capi si sincronizzano con Google Drive.</p><div class="studio-actions"><button class="btn secondary" data-account="sync">Sincronizza ora</button><button class="btn secondary" data-account="out">Esci</button></div>'
-      : '<p class="small">Accedi con Google per ritrovare i capi su ogni dispositivo e usare il consulente di stile AI.</p><div class="studio-actions"><button class="btn" data-account="in">Accedi con Google</button></div>';
-    const where = place ? '<p class="studio-value">' + (weather ? wxIcon(weather, 'studio-wx', true) : '') + esc(place.name) + '</p>' : '<p class="small">Nessun luogo impostato: il meteo non orienta ancora gli outfit.</p>';
-    box.innerHTML =
-      card('Account', account) +
-      card('Luoghi per il meteo', where +
-        '<form class="studio-row" id="profileCity"><input name="city" maxlength="60" autocomplete="off" placeholder="Scrivi la città" aria-label="Città"><button class="btn secondary" type="submit">Imposta</button></form>' +
-        '<button class="link-btn" type="button" id="profileLocate">Usa la mia posizione</button>') +
-      card('Misure', '<div class="studio-grid">' +
-        '<label>Altezza (cm)<input type="number" inputmode="numeric" min="120" max="230" data-profile="altezza" value="' + esc(p.altezza || '') + '"></label>' +
-        '<label>Taglia sopra<select data-profile="tagliaSopra"><option value="">—</option>' + SIZES.map(s => '<option' + (p.tagliaSopra === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>' +
-        '<label>Taglia pantaloni<input inputmode="numeric" maxlength="6" placeholder="Es. 48" data-profile="tagliaSotto" value="' + esc(p.tagliaSotto || '') + '"></label>' +
-        '<label>Numero di scarpe<input inputmode="decimal" maxlength="5" placeholder="Es. 42" data-profile="scarpe" value="' + esc(p.scarpe || '') + '"></label></div>' +
-        '<p class="small">Restano su questo dispositivo.</p>') +
-      card('Fit preferito', '<div class="studio-seg" role="group" aria-label="Fit preferito">' + FITS.map(([k, v]) => '<button type="button" data-fit="' + k + '" aria-pressed="' + (p.fit === k) + '">' + v + '</button>').join('') + '</div>' +
-        '<p class="small">Orienta le immagini dei capi senza foto quando la vestibilità non è indicata.</p>') +
-      card('Il tuo stile', '<button class="studio-link" data-go-section="diary"><span><b>Il Diario di Stile</b><small>La cronologia delle tue scelte estetiche nel tempo.</small></span>' + chevron + '</button>' +
-        '<button class="studio-link" data-go-section="iconic"><span><b>I Pezzi Iconici</b><small>I capi chiave attorno a cui costruire la tua identità.</small></span>' + chevron + '</button>') +
-      card('Aspetto', '<div class="studio-seg" role="group" aria-label="Aspetto">' + [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']].map(([k, v]) => '<button type="button" data-theme-choice="' + k + '" aria-pressed="' + ((localStorage.getItem('atelier_theme') || 'auto') === k) + '">' + v + '</button>').join('') + '</div><p class="small">Automatico segue il tema del telefono.</p>') +
-      card('Sensazioni', '<label class="studio-toggle"><input type="checkbox" data-feel="atelier_haptics"' + (aiOn('atelier_haptics') ? ' checked' : '') + '><span><b>Vibrazione leggera</b><small>Un tocco secco quando scegli, indossi o archivi un capo. Funziona su Android.</small></span></label>') +
-      card(AI_MARK + ' Consulente di stile', '<label class="studio-toggle"><input type="checkbox" data-ai="atelier_ai_illustrate"' + (aiOn('atelier_ai_illustrate') ? ' checked' : '') + '><span><b>Immagini per i capi senza foto</b><small>Una foto prodotto creata dalla descrizione, meno di un centesimo l’una.</small></span></label>' +
-        '<label class="studio-toggle"><input type="checkbox" data-ai="atelier_ai_cutout"' + (aiOn('atelier_ai_cutout') ? ' checked' : '') + '><span><b>Ritaglio AI degli sfondi complessi</b><small>Per le foto su letti, pavimenti o sfondi non uniformi; pochi centesimi a foto.</small></span></label>');
-  }
-
-  document.addEventListener('change', e => {
-    const f = e.target.closest('[data-profile]');
-    if (f) { const p = profile(); p[f.dataset.profile] = f.value.trim(); writeJson(PROFILE_KEY, p); }
-    const ai = e.target.closest('[data-ai]');
-    if (ai) { localStorage.setItem(ai.dataset.ai, ai.checked ? '1' : '0'); if (ai.checked) { scheduleIllustrations(); scheduleCutouts(); } }
-  });
-  document.addEventListener('click', e => {
-    const fit = e.target.closest('[data-fit]');
-    if (fit) {
-      const p = profile(); p.fit = p.fit === fit.dataset.fit ? '' : fit.dataset.fit; writeJson(PROFILE_KEY, p);
-      document.querySelectorAll('[data-fit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fit === p.fit)));
-    }
-    const acc = e.target.closest('[data-account]');
-    if (acc) $({ in: '#connectDrive', sync: '#syncDrive', out: '#disconnectDrive' }[acc.dataset.account])?.click();
-    if (e.target.closest('#profileLocate')) $('#useLocation')?.click();
-  });
-  document.addEventListener('submit', e => {
-    if (e.target.id !== 'profileCity') return;
-    e.preventDefault();
-    const city = e.target.city.value.trim();
-    if (!city) return;
-    $('#weatherCity').value = city;
-    $('#weatherForm').requestSubmit();
-  });
-
-  /* ---------- Il Diario di Stile ---------- */
-
-  async function renderDiary() {
-    const box = $('#diaryBody');
-    if (!box) return;
-    const garments = await all();
-    const days = new Map();
-    for (const g of garments) for (const d of g.indossato || []) { if (!days.has(d)) days.set(d, []); days.get(d).push(g); }
-    const dates = [...days.keys()].sort().reverse();
-    if (!dates.length) {
-      box.innerHTML = '<div class="studio-card diary-empty"><p>Quando premi «Indosso questo», il look del giorno entra nel Diario.</p></div>';
-      return;
-    }
-    const top = [...garments].sort((a, b) => (b.indossato || []).length - (a.indossato || []).length)[0];
-    const locale = appLocale();
-    let html = '<div class="diary-stats"><div><strong>' + dates.length + '</strong><span>Giorni nel Diario</span></div>' +
-      '<div><strong>' + garments.filter(g => (g.indossato || []).length).length + '</strong><span>Capi indossati</span></div>' +
-      (top && (top.indossato || []).length ? '<div class="diary-top"><span>Il più scelto</span><b>' + esc(top.tipo || 'Capo') + '</b></div>' : '') + '</div>';
-    let month = '';
-    for (const d of dates) {
-      const date = new Date(d + 'T12:00:00');
-      const m = cap(date.toLocaleDateString(locale, { month: 'long', year: 'numeric' }));
-      if (m !== month) { month = m; html += '<h2 class="diary-month">' + esc(m) + '</h2>'; }
-      const items = days.get(d);
-      html += '<article class="diary-day"><div class="diary-date"><strong>' + date.getDate() + '</strong><small>' + esc(date.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')) + '</small></div>' +
-        '<div class="diary-look">' + items.slice(0, 5).map(g => '<button class="diary-piece" data-open="' + esc(g.id) + '" aria-label="' + esc(g.tipo || 'Capo') + '">' + photoHtml(g.id, 'diary-img fade', g.tipo || 'Capo') + '</button>').join('') + '</div>' +
-        '<p class="diary-names">' + esc(items.map(g => g.tipo || 'Capo').join(' · ')) + '</p></article>';
-    }
-    box.innerHTML = html;
-    revealImages();
-  }
-  $('#diaryBody')?.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDetail(b.dataset.open); });
-
   /* ---------- Pezzi Iconici: il sottotitolo del Caveau segue il filtro ---------- */
 
   document.addEventListener('click', e => {
@@ -243,6 +129,7 @@
 
   let cutting = false, cutTimer = null, cutWarned = false;
   function scheduleCutouts() { clearTimeout(cutTimer); cutTimer = setTimeout(runCutouts, 2500); }
+  window.scheduleCutouts = scheduleCutouts;
   const toDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
   /* Residui bianchi: pezzi chiari e neutri attaccati all'esterno del capo (sfondo non tolto) diventano trasparenti, riempiendo dal fuori verso dentro.
      Non si tocca nulla se il capo stesso è chiaro/bianco o se la parte da togliere è troppo grande. Restituisce la frazione tolta. */
@@ -439,11 +326,11 @@
     enhanceSeasons();
     addOptions();
     scheduleCutouts();
-    if (!$('#view-profile').classList.contains('hidden')) renderProfile();
+    if (!$('#view-profile').classList.contains('hidden')) window.atelierRefresh?.('profile');
   };
   new MutationObserver(() => { markAiPieces(); enhanceSeasons(); }).observe(document.body, { childList: true, subtree: true });
-  new MutationObserver(() => renderProfile()).observe($('#accountDescription'), { childList: true, characterData: true, subtree: true });
-  document.addEventListener('atelier:languagechange', () => { renderProfile(); if (!$('#view-diary').classList.contains('hidden')) renderDiary(); });
+  new MutationObserver(() => window.atelierRefresh?.('profile')).observe($('#accountDescription'), { childList: true, characterData: true, subtree: true });
+  document.addEventListener('atelier:languagechange', () => { window.atelierRefresh?.('profile'); if (!$('#view-diary').classList.contains('hidden')) window.atelierRefresh?.('diary'); });
 
   const start = () => {
     decorate(); renderSuggestions(); addOptions(); enhanceSeasons();
