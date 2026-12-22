@@ -1,9 +1,9 @@
-name: App nativa
+name: App Android nativa
 
+# Come App Turni: ogni push su main pubblica la Release build-N; sugli altri rami si verifica soltanto.
 on:
   workflow_dispatch:
   push:
-    branches: [claude/bold-hawking-p9ly71, main]
     paths:
       - 'app-android/**'
       - '.github/workflows/app-nativa.yml'
@@ -24,12 +24,22 @@ jobs:
       - name: Test, controlli e APK
         working-directory: app-android
         run: ./gradlew testDebugUnitTest lintDebug assembleRelease
-      - name: Pubblica l'APK nelle Release
+      - name: Rinomina APK
+        run: |
+          mkdir -p dist
+          cp app-android/app/build/outputs/apk/release/app-release.apk "dist/Atelier-${GITHUB_RUN_NUMBER}.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Atelier-apk
+          path: dist/*.apk
+      - name: Release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSIONE: build-${{ github.run_number }}
         run: |
-          cp app-android/app/build/outputs/apk/release/app-release.apk ATELIER.apk
-          # Release di prova a parte: "apk-latest" (il sito a schermo intero) non viene toccata.
-          gh release view app-nativa >/dev/null 2>&1 || gh release create app-nativa --prerelease --target "$GITHUB_SHA" \
-            --title "ATELIER · app nativa (in prova)" --notes "App Android nativa: scarica ATELIER.apk e installalo sopra quella attuale."
-          gh release upload app-nativa ATELIER.apk --clobber
+          if gh release view "$VERSIONE" >/dev/null 2>&1; then
+            gh release upload "$VERSIONE" dist/*.apk --clobber
+          else
+            gh release create "$VERSIONE" dist/*.apk --latest --target "$GITHUB_SHA" --title "$VERSIONE" --notes "$(git log -1 --pretty=%s)"
+          fi

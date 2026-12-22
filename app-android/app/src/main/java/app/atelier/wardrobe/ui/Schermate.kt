@@ -23,6 +23,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import app.atelier.wardrobe.NuovaBuild
+import app.atelier.wardrobe.cercaAggiornamento
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.atelier.wardrobe.Modellino
@@ -53,12 +59,26 @@ private fun Riquadro(capo: Capo, m: Modellino, modifier: Modifier = Modifier, on
     }
 }
 
+/** Se su GitHub c'è una build più nuova, un tocco scarica l'APK. */
+@Composable
+private fun AvvisoBuild() {
+    val contesto = LocalContext.current
+    val browser = LocalUriHandler.current
+    val nuova by produceState<NuovaBuild?>(null) {
+        value = withContext(Dispatchers.IO) {
+            cercaAggiornamento(contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode)
+        }
+    }
+    nuova?.let { n -> FilledTonalButton({ browser.openUri(n.indirizzo) }, Modifier.fillMaxWidth()) { Text("Aggiorna alla build ${n.numero}") } }
+}
+
 @Composable
 fun Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () -> Unit) {
     var giro by rememberSaveable { mutableIntStateOf(0) }
     val idea = remember(g, giro) { ideaDelGiorno(g.capi, giro) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Margini), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Titolo("ATELIER")
+        AvvisoBuild()
         if (g.capi.isEmpty()) {
             Text("Il tuo guardaroba è vuoto", style = MaterialTheme.typography.headlineMedium)
             Text("Porta qui i capi del sito: in Google Drive scarica la cartella ATELIER (diventa uno zip) e importalo. Oppure aggiungi il primo capo da Guardaroba.")
@@ -125,7 +145,7 @@ fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
         listOf(
             "Categoria" to capo.categoria, "Colore" to capo.colore, "Materiale" to capo.materiale, "Vestibilità" to capo.vestibilita,
             "Stagione" to capo.stagione, "Occasioni" to capo.occasioni,
-            "Indossato" to if (capo.indossato.isEmpty()) "Non ancora" else "${capo.indossato.size} volte, l'ultima il ${capo.indossato.last()}",
+            "Indossato" to if (capo.indossato.isEmpty()) "Non ancora" else "${if (capo.indossato.size == 1) "1 volta" else "${capo.indossato.size} volte"}, l'ultima il ${capo.indossato.last()}",
         ).filter { it.second.isNotBlank() }.forEach { (nome, valore) ->
             Column {
                 Text(nome, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -230,6 +250,6 @@ fun Analisi(g: Guardaroba) {
         item { Text("I più indossati", style = MaterialTheme.typography.titleLarge) }
         val primi = piuIndossati(g.capi)
         if (primi.isEmpty()) item { Text("Nessun utilizzo registrato.") }
-        items(primi, key = { "piu-" + it.id }) { Text("${it.nome} · ${it.indossato.size} volte") }
+        items(primi, key = { "piu-" + it.id }) { Text("${it.nome} · " + if (it.indossato.size == 1) "1 volta" else "${it.indossato.size} volte") }
     }
 }

@@ -14,6 +14,11 @@ class RegoleTest {
         assertNull(riconosci("note.txt"))
     }
 
+    @Test fun leggeIlNumeroDiBuildDalTag() {
+        assertEquals(7, buildDaTag("build-7"))
+        assertNull(buildDaTag("apk-latest"))
+    }
+
     @Test fun leggeUnaSchedaDelSito() {
         val c = FormatoJson.decodeFromString<Capo>("""{"id":"x","categoria":"Scarpe","tipo":"Mocassini","stato":null,"campoNuovo":1,"indossato":["2026-12-01"]}""")
         assertEquals("Mocassini", c.nome)
