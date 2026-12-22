@@ -1,0 +1,34 @@
+package app.atelier.wardrobe
+
+import app.atelier.wardrobe.dati.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class RegoleTest {
+    @Test fun riconosceIFileDiDrive() {
+        assertEquals(FileDrive.SchedaCapo("a1"), riconosci("ATELIER/Guardaroba/garment-a1.json"))
+        assertEquals(FileDrive.SchedaLook("l1"), riconosci("ATELIER/Looks/look-l1.json"))
+        assertEquals(FileDrive.Foto("a1"), riconosci("Foto/photo-a1.jpg"))
+        assertNull(riconosci("ATELIER/Eliminati/garment-a1.json"))
+        assertNull(riconosci("note.txt"))
+    }
+
+    @Test fun leggeUnaSchedaDelSito() {
+        val c = FormatoJson.decodeFromString<Capo>("""{"id":"x","categoria":"Scarpe","tipo":"Mocassini","stato":null,"campoNuovo":1,"indossato":["2026-12-01"]}""")
+        assertEquals("Mocassini", c.nome)
+        assertEquals(listOf("2026-12-01"), c.indossato)
+    }
+
+    @Test fun vinceLaModificaPiuRecente() {
+        val vecchio = Guardaroba(listOf(Capo("a", tipo = "vecchio", updatedAt = 1)))
+        val nuovo = Guardaroba(listOf(Capo("a", tipo = "nuovo", updatedAt = 2)))
+        assertEquals("nuovo", unisci(vecchio, nuovo).capi.single().tipo)
+        assertEquals("nuovo", unisci(nuovo, vecchio).capi.single().tipo)
+    }
+
+    @Test fun lIdeaSaltaICapiInLavatrice() {
+        val capi = listOf(Capo("a", "Maglieria", stato = "lavatrice"), Capo("b", "Maglieria"), Capo("c", "Scarpe"))
+        assertEquals(listOf("b", "c"), ideaDelGiorno(capi, 0).map { it.id })
+    }
+}
