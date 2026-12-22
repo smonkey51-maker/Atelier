@@ -109,7 +109,7 @@ class DopoAggiornamento : BroadcastReceiver() {
         gestore.createNotificationChannel(NotificationChannel("aggiornata", "App aggiornata", NotificationManager.IMPORTANCE_DEFAULT))
         gestore.notify(
             77,
-            Notification.Builder(context, "aggiornata").setSmallIcon(R.mipmap.ic_launcher)
+            Notification.Builder(context, "aggiornata").setSmallIcon(R.drawable.ic_guardaroba)
                 .setContentTitle("Atelier è aggiornata").setContentText("Versione $versione installata. Tocca per aprire.")
                 .setContentIntent(PendingIntent.getActivity(context, 77, apri, PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true).build(),

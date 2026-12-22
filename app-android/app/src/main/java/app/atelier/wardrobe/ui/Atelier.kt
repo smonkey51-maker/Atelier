@@ -97,7 +97,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         AnimatedContent(
             sezione, Modifier.fillMaxSize(),
             transitionSpec = {
-                (fadeIn(if (animato) tween(220, delayMillis = 90) else snap()) togetherWith fadeOut(if (animato) tween(90) else snap())) using null
+                (fadeIn(sfuma) togetherWith fadeOut(sfuma)) using null
             },
             label = "sezione",
         ) { s ->
