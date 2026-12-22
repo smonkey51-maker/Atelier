@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -19,12 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.atelier.wardrobe.NuovaBuild
 import app.atelier.wardrobe.R
-import app.atelier.wardrobe.cercaAggiornamento
 import app.atelier.wardrobe.dati.Guardaroba
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Spazio da lasciare in fondo perché la barra flottante non copra niente. */
 val SottoBarra = 96.dp
@@ -33,40 +28,28 @@ private const val SITO_ESPORTA = "https://atelier-personal-wardrobe.vercel.app/e
 
 /** Testata delle sezioni: il nome spaziato e il menu del profilo. */
 @Composable
-fun Testata(onImporta: () -> Unit) {
+fun Testata(onImporta: () -> Unit, onSalva: () -> Unit) {
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ATELIER.", Modifier.weight(1f), fontFamily = Cormorant, fontSize = 20.sp, letterSpacing = 6.sp)
-            MenuProfilo(onImporta)
+            MenuProfilo(onImporta, onSalva)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
 @Composable
-private fun MenuProfilo(onImporta: () -> Unit) {
+private fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     val browser = LocalUriHandler.current
     Box {
         IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_profilo), "Profilo", tint = Crema) }
         DropdownMenu(aperto, { aperto = false }) {
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
+            DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
             DropdownMenuItem({ Text("Scarica i capi dal sito") }, { aperto = false; browser.openUri(SITO_ESPORTA) })
         }
     }
-}
-
-/** Se su GitHub c'è una build più nuova, un tocco scarica l'APK. */
-@Composable
-private fun AvvisoBuild() {
-    val contesto = LocalContext.current
-    val browser = LocalUriHandler.current
-    val nuova by produceState<NuovaBuild?>(null) {
-        value = withContext(Dispatchers.IO) {
-            cercaAggiornamento(contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode)
-        }
-    }
-    nuova?.let { n -> FilledTonalButton({ browser.openUri(n.indirizzo) }) { Text("Aggiorna alla build ${n.numero}") } }
 }
 
 @Composable
@@ -76,7 +59,7 @@ private fun Filetto() {
 
 /** La copertina: la campagna a tutto schermo, il titolo e un solo invito. */
 @Composable
-fun Home(g: Guardaroba, onImporta: () -> Unit, onEsplora: () -> Unit) {
+fun Home(g: Guardaroba, onImporta: () -> Unit, onSalva: () -> Unit, onEsplora: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Image(painterResource(R.drawable.campagna), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
@@ -90,13 +73,12 @@ fun Home(g: Guardaroba, onImporta: () -> Unit, onEsplora: () -> Unit) {
                 Text("ATELIER", Modifier.padding(start = 16.dp, end = 6.dp), fontFamily = Cormorant, fontSize = 30.sp, letterSpacing = 10.sp, color = Color.White, maxLines = 1)
                 Filetto()
             }
-            MenuProfilo(onImporta)
+            MenuProfilo(onImporta, onSalva)
         }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = SottoBarra),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AvvisoBuild()
             Text("IL TUO", fontSize = 13.sp, letterSpacing = 6.sp, color = Crema.copy(alpha = 0.85f))
             Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
             Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 20.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = Crema)

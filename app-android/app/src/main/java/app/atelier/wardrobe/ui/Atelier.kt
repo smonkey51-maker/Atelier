@@ -1,6 +1,15 @@
 package app.atelier.wardrobe.ui
 
 import android.animation.ValueAnimator
+import java.time.LocalDate
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.produceState
+import app.atelier.wardrobe.installa
+import app.atelier.wardrobe.cercaAggiornamento
+import app.atelier.wardrobe.NuovaBuild
+import app.atelier.wardrobe.AggiornamentoAutomatico
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,8 +40,15 @@ private val VOCI = listOf(
 )
 
 @Composable
-fun Atelier(m: Modellino = viewModel()) {
+fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellino = viewModel()) {
     val g = m.guardaroba.collectAsStateWithLifecycle().value
+    val contesto = LocalContext.current
+    val nuova by produceState<NuovaBuild?>(null) {
+        value = withContext(Dispatchers.IO) {
+            cercaAggiornamento(contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode)
+        }
+    }
+    nuova?.let { n -> AggiornamentoAutomatico(n.numero.toLong()) { installa(it, n) } }
     if (g == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
@@ -44,7 +60,18 @@ fun Atelier(m: Modellino = viewModel()) {
     val memoria = rememberSaveableStateHolder()
     val importa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) m.importa(it) }
     val apriZip = { importa.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }
+    val salva = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) m.esporta(it) }
+    val salvaBackup = { salva.launch("atelier-backup-${LocalDate.now()}.zip") }
     val apri = { id: String -> pagina = "capo:$id" }
+    // Scorciatoie dell'icona.
+    LaunchedEffect(scorciatoia) {
+        when (scorciatoia) {
+            "nuovo" -> { sezione = 1; pagina = "nuovo" }
+            "look" -> { sezione = 2; pagina = null }
+            "oggi" -> { sezione = 4; pagina = null }
+        }
+        if (scorciatoia != null) consumata()
+    }
     val animato = ValueAnimator.areAnimatorsEnabled()
     val moto = if (animato) tween<IntOffset>(240, easing = FastOutSlowInEasing) else snap()
     val sfuma = if (animato) tween<Float>(180) else snap()
@@ -65,20 +92,20 @@ fun Atelier(m: Modellino = viewModel()) {
     LaunchedEffect(pagina) { if (pagina != null) gesto = 0f }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize()) {
-            // La home è a tutto schermo; le altre sezioni hanno la testata con il nome.
-            if (sezione != 0) Testata(apriZip)
-            AnimatedContent(
-                sezione, Modifier.weight(1f),
-                transitionSpec = {
-                    val verso = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(moto) { verso * it / 10 } + fadeIn(sfuma)) togetherWith fadeOut(if (animato) tween(80) else snap())
-                },
-                label = "sezione",
-            ) { s ->
-                memoria.SaveableStateProvider(s) {
+        // Si cambia sezione in dissolvenza. La testata fa parte di ogni sezione, così la copertina
+        // non viene schiacciata mentre sparisce.
+        AnimatedContent(
+            sezione, Modifier.fillMaxSize(),
+            transitionSpec = {
+                (fadeIn(sfuma) togetherWith fadeOut(sfuma)) using null
+            },
+            label = "sezione",
+        ) { s ->
+            memoria.SaveableStateProvider(s) {
+                if (s == 0) Home(g, apriZip, salvaBackup) { sezione = 1 }
+                else Column(Modifier.fillMaxSize()) {
+                    Testata(apriZip, salvaBackup)
                     when (s) {
-                        0 -> Home(g, apriZip) { sezione = 1 }
                         1 -> GuardarobaSchermata(g, m, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
                         3 -> Analisi(g, apri)
@@ -90,7 +117,7 @@ fun Atelier(m: Modellino = viewModel()) {
         Barra(VOCI, sezione, Modifier.align(Alignment.BottomCenter)) { sezione = it }
         AnimatedContent(
             pagina, Modifier.fillMaxSize(),
-            transitionSpec = { (slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma)) },
+            transitionSpec = { ((slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma))) using null },
             label = "pagina",
         ) { p ->
             if (p != null) Box(
