@@ -65,20 +65,20 @@ fun Atelier(m: Modellino = viewModel()) {
     LaunchedEffect(pagina) { if (pagina != null) gesto = 0f }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(Modifier.fillMaxSize()) {
-            // La home è a tutto schermo; le altre sezioni hanno la testata con il nome.
-            if (sezione != 0) Testata(apriZip)
-            AnimatedContent(
-                sezione, Modifier.weight(1f),
-                transitionSpec = {
-                    val verso = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(moto) { verso * it / 10 } + fadeIn(sfuma)) togetherWith fadeOut(if (animato) tween(80) else snap())
-                },
-                label = "sezione",
-            ) { s ->
-                memoria.SaveableStateProvider(s) {
+        // Si cambia sezione in dissolvenza. La testata fa parte di ogni sezione, così la copertina
+        // non viene schiacciata mentre sparisce.
+        AnimatedContent(
+            sezione, Modifier.fillMaxSize(),
+            transitionSpec = {
+                (fadeIn(if (animato) tween(220, delayMillis = 90) else snap()) togetherWith fadeOut(if (animato) tween(90) else snap())) using null
+            },
+            label = "sezione",
+        ) { s ->
+            memoria.SaveableStateProvider(s) {
+                if (s == 0) Home(g, apriZip) { sezione = 1 }
+                else Column(Modifier.fillMaxSize()) {
+                    Testata(apriZip)
                     when (s) {
-                        0 -> Home(g, apriZip) { sezione = 1 }
                         1 -> GuardarobaSchermata(g, m, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
                         3 -> Analisi(g, apri)
@@ -90,7 +90,7 @@ fun Atelier(m: Modellino = viewModel()) {
         Barra(VOCI, sezione, Modifier.align(Alignment.BottomCenter)) { sezione = it }
         AnimatedContent(
             pagina, Modifier.fillMaxSize(),
-            transitionSpec = { (slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma)) },
+            transitionSpec = { ((slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma))) using null },
             label = "pagina",
         ) { p ->
             if (p != null) Box(

@@ -25,8 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,19 +83,22 @@ fun Barra(voci: List<Voce>, scelta: Int, modifier: Modifier = Modifier, onScegli
         modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
             .clip(CircleShape).background(Inchiostro.copy(alpha = 0.96f)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
             .padding(7.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         voci.forEachIndexed { i, voce ->
             val qui = i == scelta
-            val peso by animateFloatAsState(if (qui) 2.4f else 1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow), label = "peso")
-            val fondo by animateColorAsState(if (qui) Crema else Color.Transparent, label = "fondo")
-            val tinta by animateColorAsState(if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant, label = "tinta")
+            val fondo by animateColorAsState(if (qui) Crema else Color.Transparent, tween(220), label = "fondo")
+            val tinta by animateColorAsState(if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant, tween(220), label = "tinta")
             Row(
-                Modifier.weight(peso).height(52.dp).clip(CircleShape).background(fondo).selectable(qui, role = Role.Tab) {
+                Modifier.height(52.dp).clip(CircleShape).background(fondo).selectable(qui, role = Role.Tab) {
                     if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onScegli(i)
-                },
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                }
+                    // Una sola animazione, senza rimbalzo: la voce si allarga insieme al suo nome.
+                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+                    .padding(horizontal = if (qui) 18.dp else 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(painterResource(voce.icona), voce.nome, Modifier.size(22.dp), tint = tinta)
                 if (qui) Text(voce.nome, Modifier.padding(start = 6.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tinta, maxLines = 1, softWrap = false)
