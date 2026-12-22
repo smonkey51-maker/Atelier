@@ -33,7 +33,7 @@ jobs:
             adb logcat -c
             adb shell am start -W -n app.atelier.wardrobe/.MainActivity
             sleep 20
-            adb logcat -d -s AndroidRuntime:E | head -60 > crash.txt
-            cat crash.txt
-            if grep -q "FATAL EXCEPTION" crash.txt; then echo "L'app è andata in crash all'avvio"; exit 1; fi
+            adb logcat -d -s AndroidRuntime:E > crash.txt
+            head -60 crash.txt
+            if grep -q "Process: app.atelier.wardrobe" crash.txt; then echo "L'app è andata in crash all'avvio"; exit 1; fi
             adb shell pidof app.atelier.wardrobe || { adb logcat -d | grep -iE "atelier|androidbrowserhelper|TrustedWeb" | tail -60; adb shell dumpsys activity activities | grep -iE "ResumedActivity|atelier" | head -20; exit 1; }
