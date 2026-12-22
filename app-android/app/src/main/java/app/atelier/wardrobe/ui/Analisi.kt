@@ -5,11 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,7 +36,7 @@ private fun Cartella(contenuto: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun Barre(titolo: String, voci: List<String>) {
-    val conteggi = voci.filter { it.isNotBlank() }.groupingBy { it.trim().lowercase().replaceFirstChar(Char::uppercase) }.eachCount().entries.sortedByDescending { it.value }.take(10)
+    val conteggi = voci.filter { it.isNotBlank() }.groupingBy { it.trim().lowercase().replaceFirstChar(Char::uppercase) }.eachCount().entries.sortedByDescending { it.value }.take(6)
     Cartella {
         Text(titolo, style = MaterialTheme.typography.titleLarge)
         if (conteggi.isEmpty()) Text("Nessun dato nelle schede.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -83,7 +81,7 @@ private fun Utilizzo(g: Guardaroba, onCapo: (String) -> Unit) {
     }
     Cartella {
         Text("I più indossati", style = MaterialTheme.typography.titleLarge)
-        val primi = piuIndossati(g.capi)
+        val primi = piuIndossati(g.capi).take(3)
         if (primi.isEmpty()) Text("Nessun utilizzo registrato.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         primi.forEach { c ->
             Text(
@@ -98,8 +96,8 @@ private fun Utilizzo(g: Guardaroba, onCapo: (String) -> Unit) {
 fun Analisi(g: Guardaroba, onCapo: (String) -> Unit) {
     var scheda by rememberSaveable { mutableIntStateOf(0) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = SottoBarra + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Intestazione("Analisi", null)
         Row(Modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer).padding(4.dp)) {

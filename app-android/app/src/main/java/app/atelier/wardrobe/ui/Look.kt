@@ -5,9 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,12 +22,12 @@ import app.atelier.wardrobe.dati.Look
 
 /** Il mosaico del sito: il primo capo a sinistra, gli altri due impilati a destra. */
 @Composable
-private fun Mosaico(capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
+private fun Mosaico(capi: List<Capo>, m: Modellino, modifier: Modifier, onCapo: (String) -> Unit) {
     @Composable
     fun Pezzo(c: Capo, modifier: Modifier) =
         Foto(c, m.archivio.foto(c.id), modifier.clip(RoundedCornerShape(14.dp)).clickable { onCapo(c.id) })
-    Row(Modifier.fillMaxWidth().aspectRatio(0.95f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pezzo(capi.first(), Modifier.weight(1f).aspectRatio(0.75f))
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Pezzo(capi.first(), Modifier.weight(1f).fillMaxHeight())
         if (capi.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             capi.drop(1).take(2).forEach { Pezzo(it, Modifier.weight(1f).fillMaxWidth()) }
         }
@@ -39,8 +37,8 @@ private fun Mosaico(capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
 @Composable
 private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
+    Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box {
                     IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro") }
@@ -50,7 +48,7 @@ private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (Stri
                     Icon(painterResource(R.drawable.ic_cuore), "Preferito", tint = if (look.preferito) Oro else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp)) else Mosaico(capi, m, onCapo)
+            if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp)) else Mosaico(capi, m, Modifier.fillMaxWidth().weight(1f), onCapo)
         }
         Text(look.nome, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         Text(if (capi.size == 1) "1 capo" else "${capi.size} capi", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -66,7 +64,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
     var cerca by rememberSaveable { mutableStateOf("") }
     val perId = remember(g) { g.capi.associateBy { it.id } }
     val visibili = remember(g, cerca) { g.look.filter { it.nome.contains(cerca.trim(), ignoreCase = true) } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = SottoBarra + 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding().padding(top = 12.dp, bottom = SottoBarra), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Intestazione("Look", g.look.size, "Nuovo look", onNuovo)
             OutlinedTextField(
@@ -76,7 +74,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
             if (visibili.isEmpty()) Text("Nessun look: creane uno con il più.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val pagine = rememberPagerState { visibili.size }
-        HorizontalPager(pagine, contentPadding = PaddingValues(start = 16.dp, end = 72.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
+        HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 72.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
             visibili.getOrNull(i)?.let { look -> SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) }
         }
     }

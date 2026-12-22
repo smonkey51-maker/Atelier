@@ -2,10 +2,8 @@ package app.atelier.wardrobe.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,8 +33,8 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
     val data = oggi.plusDays(scelto.toLong())
     val idea = remember(g, scelto, giro) { ideaDelGiorno(g.capi, scelto + giro) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = SottoBarra + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Intestazione("Calendario", null, "Nuovo look", onNuovo)
         Text(data.format(MESE).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
@@ -56,8 +54,9 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
         Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
         if (idea.isEmpty()) Text("Servono capi puliti: maglie o camicie, pantaloni e scarpe.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                idea.forEach { c -> Riquadro(c, m, Modifier.weight(1f)) { onCapo(c.id) } }
+            // Le foto prendono lo spazio che resta, fino alla loro altezza naturale.
+            Row(Modifier.weight(1f, fill = false).heightIn(max = 190.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                idea.forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight()) { onCapo(c.id) } }
                 repeat(3 - idea.size) { Spacer(Modifier.weight(1f)) }
             }
             if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.fillMaxWidth().height(48.dp)) { Text("Indosso questo") }

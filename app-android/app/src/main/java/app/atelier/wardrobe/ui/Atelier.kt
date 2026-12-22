@@ -116,7 +116,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
                 else Column(Modifier.fillMaxSize()) {
                     Testata(apriZip, salvaBackup)
                     when (s) {
-                        1 -> GuardarobaSchermata(g, m, apri) { pagina = "nuovo" }
+                        1 -> GuardarobaSchermata(g, m, pagina == null, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
                         3 -> Analisi(g, apri)
                         else -> Calendario(g, m, apri) { pagina = "look" }
