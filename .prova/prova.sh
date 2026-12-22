@@ -13,10 +13,10 @@ adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
 read W H <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')"
 scatta(){ sleep 4; adb exec-out screencap -p > schermate/$1.png; }
 premi(){ python3 .prova/tocca.py "$1"; }
-sleep 20; scatta 1-home
+sleep 20; premi "Più tardi"; scatta 1-home
 tocca(){ adb shell input tap $((W*$1/100)) $((H*93/100)); }
-tocca 34; scatta 2-guardaroba
-tocca 48; scatta 3-look
-tocca 66; scatta 4-analisi
-tocca 84; scatta 5-calendario
+tocca 39; scatta 2-guardaroba
+tocca 60; scatta 3-look
+tocca 72; scatta 4-analisi
+tocca 89; scatta 5-calendario
 adb logcat -d -b crash > schermate/crash.txt
