@@ -8,11 +8,11 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const minify = (text, loader) =>
   execFileSync("npx", ["--yes", "esbuild@0.25.5", "--minify", `--loader=${loader}`], { input: text, maxBuffer: 64 << 20 }).toString();
 
-const css = ["style", "atelier-premium", "atelier-v3", "atelier-v3-features", "atelier-ios", "atelier-theme", "atelier-minimal", "atelier-palette", "atelier-v2", "atelier-euganeo", "atelier-prada", "atelier-editorial", "atelier-reference", "atelier-final"];
+const css = ["style", "atelier-premium", "atelier-v3", "atelier-v3-features", "atelier-ios", "atelier-theme", "atelier-minimal", "atelier-palette", "atelier-v2", "atelier-euganeo", "atelier-prada", "atelier-editorial", "atelier-reference", "atelier-final", "atelier-android16"];
 // Gli script che partono subito (senza defer), nell'ordine in cui comparivano in index.html.
 const core = ["app", "plan", "atelier-v3-features", "atelier-v3-week", "drive-sync"];
 // Quelli con defer, che partono dopo, sempre in ordine.
-const extra = ["atelier-v3-layout", "wardrobe-experience", "atelier-tools", "atelier-i18n", "atelier-ios", "atelier-studio", "atelier-feel", "atelier-theme", "atelier-minimal", "atelier-v2", "atelier-euganeo", "atelier-editorial", "atelier-reference"];
+const extra = ["atelier-v3-layout", "wardrobe-experience", "atelier-tools", "atelier-i18n", "atelier-ios", "atelier-studio", "atelier-feel", "atelier-theme", "atelier-minimal", "atelier-v2", "atelier-euganeo", "atelier-editorial", "atelier-reference", "atelier-android16"];
 
 const join = (names, ext, sep) => names.map((n) => read(`${n}.${ext}`)).join(sep);
 writeFileSync(new URL("../atelier.min.css", import.meta.url), minify(join(css, "css", "\n"), "css"));
