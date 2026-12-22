@@ -3,6 +3,8 @@ package app.atelier.wardrobe.ui
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.annotation.DrawableRes
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -62,8 +63,10 @@ private val miniature = object : LruCache<String, ImageBitmap>((Runtime.getRunti
 fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400) {
     val chiave = "${file.path}:${file.lastModified()}:$lato"
     val giaPronta = remember(chiave) { miniature.get(chiave) != null }
-    val immagine by produceState(miniature.get(chiave), chiave) {
-        if (value == null) value = withContext(Dispatchers.IO) {
+    // Lo stato riparte a ogni foto: con produceState restava quella del capo mostrato prima nello stesso riquadro.
+    var immagine by remember(chiave) { mutableStateOf(miniature.get(chiave)) }
+    LaunchedEffect(chiave) {
+        if (immagine == null) immagine = withContext(Dispatchers.IO) {
             val misure = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, misure)
             var passo = 1
