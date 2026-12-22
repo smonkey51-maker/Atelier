@@ -422,3 +422,7 @@ input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; min-hei
 form:has(#inspoBtn) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 form:has(#inspoBtn) > label { grid-column: 1 / -1; }
 form:has(#inspoBtn) .btn { width: 100%; justify-self: stretch; white-space: normal; min-height: 44px; }
+
+/* Profilo: pulsanti delle foto dei capi su due colonne */
+.studio-card .v2-seg:has(> [data-photo-action]) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.studio-card .v2-seg [data-photo-action] { white-space: normal; font-size: 14px; line-height: 1.2; padding: 10px 8px; min-height: 44px; }

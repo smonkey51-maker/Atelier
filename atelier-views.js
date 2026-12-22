@@ -167,6 +167,10 @@
         '<button class="studio-link" type="button" data-go-section="diary"><span><b>Il Diario di Stile</b><small>La cronologia delle tue scelte nel tempo.</small></span>' + chevron + '</button>' +
         '<button class="studio-link" type="button" data-go-section="iconic"><span><b>I Pezzi Iconici</b><small>I capi chiave attorno a cui costruire la tua identità.</small></span>' + chevron + '</button>') +
       card('Aspetto', '<div class="v2-seg" role="group" aria-label="Aspetto">' + [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']].map(([k, v]) => '<button type="button" data-theme-choice="' + k + '" aria-pressed="' + (theme === k) + '">' + v + '</button>').join('') + '</div>') +
+      card('Foto dei capi',
+        '<p class="small">Ritaglia lo sfondo uniforme delle foto sul dispositivo. Gli originali restano conservati e si ripristinano in un tocco.</p>' +
+        '<div class="v2-seg" role="group" aria-label="Foto dei capi"><button type="button" data-photo-action="convert">Scontorna foto esistenti</button><button type="button" data-photo-action="restore">Ripristina originali</button></div>' +
+        '<p class="small" id="photoStatus" role="status"></p>');
       card('Sensazioni', '<label class="studio-toggle"><input type="checkbox" data-feel="atelier_haptics"' + (aiOn('atelier_haptics') ? ' checked' : '') + '><span><b>Vibrazione leggera</b><small>Un tocco secco quando scegli o indossi un capo. Solo Android.</small></span></label>') +
       card('Consulente AI',
         '<label class="studio-toggle"><input type="checkbox" data-ai="atelier_ai_illustrate"' + (aiOn('atelier_ai_illustrate') ? ' checked' : '') + '><span><b>Immagini per i capi senza foto</b><small>Una foto creata dalla descrizione.</small></span></label>' +
@@ -231,6 +235,46 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('#diaryBody [data-open]');
     if (b && typeof openDetail === 'function') openDetail(b.dataset.open);
+  });
+
+  
+  /* Foto dei capi: conversione manuale e ripristino (gli originali restano nel campo originalBlob) */
+  const setPhotoStatus = t => { const el = document.getElementById('photoStatus'); if (el) el.textContent = t; };
+  async function convertPhotos() {
+    const rows = await all('photos');
+    let n = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const e = rows[i];
+      if (!e.blob || e.originalBlob) continue;
+      setPhotoStatus('Scontorno ' + (i + 1) + ' di ' + rows.length + '…');
+      try {
+        const c = await window.atelierCutout?.(e.blob);
+        if (!c) continue;
+        await put({ ...e, blob: c, originalBlob: e.blob, at: Date.now() }, 'photos');
+        forgetPhoto(e.id); n++;
+      } catch { /* l'originale resta invariato */ }
+    }
+    await renderAll();
+    setPhotoStatus(n ? n + ' foto scontornate. Gli originali sono conservati su questo dispositivo.' : 'Nessuna foto con sfondo uniforme da scontornare.');
+    if (n) await window.atelierDriveSync?.();
+  }
+  async function restorePhotos() {
+    let n = 0;
+    for (const e of await all('photos')) {
+      if (!e.originalBlob) continue;
+      await put({ id: e.id, blob: e.originalBlob, at: Date.now() }, 'photos');
+      forgetPhoto(e.id); n++;
+    }
+    await renderAll();
+    setPhotoStatus(n ? n + ' foto ripristinate.' : 'Non ci sono fotografie da ripristinare.');
+    if (n) await window.atelierDriveSync?.();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-photo-action]');
+    if (!b) return;
+    b.disabled = true;
+    const run = b.dataset.photoAction === 'restore' ? restorePhotos : convertPhotos;
+    run().catch(err => setPhotoStatus('Operazione non riuscita: ' + err.message)).finally(() => { b.disabled = false; });
   });
 
   window.atelierRefresh = name => (name === 'profile' ? renderProfile() : name === 'diary' ? renderDiary() : name === 'analysis' ? renderAnalysis() : null);

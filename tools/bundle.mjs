@@ -12,7 +12,7 @@ const css = ["atelier"];
 // Gli script che partono subito (senza defer), nell'ordine in cui comparivano in index.html.
 const core = ["app", "plan", "drive-sync"];
 // Quelli con defer, che partono dopo, sempre in ordine.
-const extra = ["atelier-i18n", "atelier-theme", "atelier-studio", "atelier-views"];
+const extra = ["atelier-i18n", "atelier-theme", "atelier-studio", "atelier-cutout", "atelier-views"];
 
 const join = (names, ext, sep) => names.map((n) => read(`${n}.${ext}`)).join(sep);
 writeFileSync(new URL("../atelier.min.css", import.meta.url), minify(join(css, "css", "\n"), "css"));
