@@ -83,6 +83,14 @@ class Modellino(app: Application) : AndroidViewModel(app) {
         g.copy(look = g.look + Look(UUID.randomUUID().toString(), nome.trim(), capi = capi, createdAt = adesso, updatedAt = adesso))
     }
 
+    fun preferitoLook(id: String) = modifica { g -> g.copy(look = g.look.map { if (it.id == id) it.copy(preferito = !it.preferito, updatedAt = System.currentTimeMillis()) else it }) }
+
+    fun duplicaLook(id: String) = modifica { g ->
+        val originale = g.look.find { it.id == id } ?: return@modifica g
+        val adesso = System.currentTimeMillis()
+        g.copy(look = g.look + originale.copy(id = UUID.randomUUID().toString(), nome = originale.nome + " · copia", createdAt = adesso, updatedAt = adesso))
+    }
+
     fun eliminaLook(id: String) = modifica { g -> g.copy(look = g.look.filterNot { it.id == id }) }
 
     fun importa(zip: Uri) = modifica("Importazione non riuscita: scegli il file atelier-capi.zip") { g ->

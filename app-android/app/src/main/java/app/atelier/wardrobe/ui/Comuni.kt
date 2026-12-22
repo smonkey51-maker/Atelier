@@ -31,11 +31,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -78,35 +74,30 @@ fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400)
 
 data class Voce(val nome: String, @DrawableRes val icona: Int)
 
-/** Barra flottante: la pillola scorre sotto la voce scelta e si disegna soltanto, senza rimisurare nulla. */
+/** Barra flottante come sul sito: la voce scelta si allarga in una pillola crema con il suo nome. */
 @Composable
-fun Barra(voci: List<Voce>, scelta: Int, onScegli: (Int) -> Unit) {
+fun Barra(voci: List<Voce>, scelta: Int, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
     val tocco = LocalHapticFeedback.current
-    val posizione = animateFloatAsState(scelta.toFloat(), spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow), label = "pillola")
-    val colori = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().background(colori.background).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Row(
-            Modifier.fillMaxWidth().shadow(8.dp, CircleShape).clip(CircleShape).background(colori.surfaceContainer)
-                .border(1.dp, colori.outline, CircleShape).padding(6.dp)
-                .drawBehind {
-                    val largo = size.width / voci.size
-                    drawRoundRect(colori.primary, Offset(posizione.value * largo, 0f), Size(largo, size.height), CornerRadius(size.height / 2f))
-                }
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            voci.forEachIndexed { i, voce ->
-                val tinta by animateColorAsState(if (i == scelta) colori.onPrimary else colori.onSurfaceVariant, label = "tinta")
-                Column(
-                    Modifier.weight(1f).height(54.dp).clip(CircleShape).selectable(i == scelta, role = Role.Tab) {
-                        if (i != scelta) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onScegli(i)
-                    },
-                    verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(painterResource(voce.icona), null, Modifier.size(22.dp), tint = tinta)
-                    Text(voce.nome, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = tinta, maxLines = 1)
-                }
+    Row(
+        modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
+            .clip(CircleShape).background(Inchiostro.copy(alpha = 0.96f)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .padding(7.dp).selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        voci.forEachIndexed { i, voce ->
+            val qui = i == scelta
+            val peso by animateFloatAsState(if (qui) 2.4f else 1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow), label = "peso")
+            val fondo by animateColorAsState(if (qui) Crema else Color.Transparent, label = "fondo")
+            val tinta by animateColorAsState(if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant, label = "tinta")
+            Row(
+                Modifier.weight(peso).height(52.dp).clip(CircleShape).background(fondo).selectable(qui, role = Role.Tab) {
+                    if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    onScegli(i)
+                },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(voce.icona), voce.nome, Modifier.size(22.dp), tint = tinta)
+                if (qui) Text(voce.nome, Modifier.padding(start = 6.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tinta, maxLines = 1, softWrap = false)
             }
         }
     }

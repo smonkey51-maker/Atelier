@@ -1,0 +1,139 @@
+package app.atelier.wardrobe.ui
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.atelier.wardrobe.Modellino
+import app.atelier.wardrobe.R
+import app.atelier.wardrobe.dati.*
+
+private class Reparto(val categoria: String, val nome: String, @DrawableRes val foto: Int?)
+
+private val REPARTI = listOf(
+    Reparto("Maglieria", "Maglieria", R.drawable.cat_maglieria), Reparto("Camicie e T-shirt", "Camicie", R.drawable.cat_camicie),
+    Reparto("Giacche e capispalla", "Capispalla", R.drawable.cat_giacche), Reparto("Pantaloni e jeans", "Pantaloni", R.drawable.cat_pantaloni),
+    Reparto("Scarpe", "Scarpe", R.drawable.cat_scarpe), Reparto("Accessori", "Accessori", null),
+)
+
+private val STATI = listOf("Disponibili", "In lavatrice", "Pezzi iconici", "Tutti")
+
+/** Titolo di sezione con il conteggio accanto e il più in salvia. */
+@Composable
+fun Intestazione(titolo: String, quanti: Int?, descrizione: String = "", onPiu: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(titolo, style = MaterialTheme.typography.displaySmall)
+        if (quanti != null) Text("$quanti", Modifier.padding(start = 8.dp, top = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.weight(1f))
+        if (onPiu != null) FilledIconButton(onPiu, Modifier.size(46.dp), shape = RoundedCornerShape(14.dp)) { Icon(painterResource(R.drawable.ic_piu), descrizione) }
+    }
+}
+
+@Composable
+private fun Casella(reparto: Reparto, scelta: Boolean, modifier: Modifier, onCambia: () -> Unit) {
+    val forma = RoundedCornerShape(14.dp)
+    Box(
+        modifier.height(76.dp).clip(forma).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(2.dp, if (scelta) Salvia else Color.Transparent, forma)
+            .toggleable(scelta, role = Role.Checkbox) { onCambia() },
+        contentAlignment = Alignment.Center,
+    ) {
+        reparto.foto?.let {
+            Image(painterResource(it), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = if (scelta) 0.6f else 0.38f)
+        }
+        Text(reparto.nome, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Crema)
+    }
+}
+
+@Composable
+fun GuardarobaSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: () -> Unit) {
+    var reparto by rememberSaveable { mutableStateOf<String?>(null) }
+    var stato by rememberSaveable { mutableStateOf(STATI.first()) }
+    var cerca by rememberSaveable { mutableStateOf("") }
+    val visibili = remember(g, reparto, stato, cerca) {
+        g.capi.filter {
+            (reparto == null || it.categoria == reparto) &&
+                when (stato) {
+                    "Disponibili" -> !it.inLavatrice
+                    "In lavatrice" -> it.inLavatrice
+                    "Pezzi iconici" -> it.preferito
+                    else -> true
+                } &&
+                "${it.tipo} ${it.colore} ${it.materiale}".contains(cerca.trim(), ignoreCase = true)
+        }
+    }
+    val riga: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+    LazyVerticalGrid(
+        GridCells.Fixed(3), Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = SottoBarra + 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(span = riga) { Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo) }
+        item(span = riga) {
+            OutlinedTextField(
+                cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
+                placeholder = { Text("Cerca un capo, colore, materiale…") },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
+            )
+        }
+        item(span = riga) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                REPARTI.chunked(3).forEach { fila ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        fila.forEach { r -> Casella(r, reparto == r.categoria, Modifier.weight(1f)) { reparto = if (reparto == r.categoria) null else r.categoria } }
+                    }
+                }
+            }
+        }
+        item(span = riga) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                STATI.forEach { s ->
+                    Text(
+                        if (s == stato) "✓ $s" else s,
+                        Modifier.clip(RoundedCornerShape(8.dp)).clickable { stato = s }.padding(vertical = 14.dp, horizontal = 2.dp),
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (s == stato) Crema else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (visibili.isEmpty()) item(span = riga) {
+            Text(if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else "Nessun capo con questi filtri.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        items(visibili, key = { it.id }) { c -> Riquadro(c, m, Modifier.animateItem()) { onCapo(c.id) } }
+    }
+}
+
+@Composable
+fun Riquadro(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
+        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(14.dp)))
+        Text(
+            capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 15.sp,
+            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

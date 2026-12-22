@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.dati
 
+import java.time.LocalDate
 import kotlinx.serialization.json.Json
 
 val FormatoJson = Json {
@@ -43,3 +44,9 @@ fun ideaDelGiorno(capi: List<Capo>, giro: Int): List<Capo> =
 
 fun piuIndossati(capi: List<Capo>, quanti: Int = 5): List<Capo> =
     capi.filter { it.indossato.isNotEmpty() }.sortedByDescending { it.indossato.size }.take(quanti)
+
+/** Capi indossati almeno una volta negli ultimi [giorni] (le date sono in formato ISO, quindi ordinabili). */
+fun usatiDa(capi: List<Capo>, oggi: LocalDate, giorni: Long): List<Capo> {
+    val limite = oggi.minusDays(giorni).toString()
+    return capi.filter { c -> c.indossato.any { it > limite } }
+}
