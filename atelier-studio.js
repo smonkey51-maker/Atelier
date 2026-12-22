@@ -43,7 +43,7 @@
     const email = localStorage.getItem('atelier_google_email') || '';
     const account = signed
       ? '<p class="small">Collegato come ' + esc(email || 'account Google') + '. I capi si sincronizzano con Google Drive.</p><div class="studio-actions"><button class="btn secondary" data-account="sync">Sincronizza ora</button><button class="btn secondary" data-account="out">Esci</button></div>'
-      : '<p class="small">Accedi con Google per ritrovare i capi su ogni dispositivo e usare il consulente di stile AI.</p><div class="studio-actions"><button class="btn" data-account="in">Accedi con Google</button></div>';
+      : '<p class="small">Su questo dispositivo Drive non è collegato: i capi restano disponibili localmente.</p>';
     const where = place ? '<p class="studio-value">' + (weather ? wxIcon(weather, 'studio-wx', true) : '') + esc(place.name) + '</p>' : '<p class="small">Nessun luogo impostato: il meteo non orienta ancora gli outfit.</p>';
     box.innerHTML =
       card('Account', account) +
