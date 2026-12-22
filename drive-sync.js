@@ -418,7 +418,7 @@
     status('Accesso automatico…');
     auth(false).then(sync).catch(() => {
       setConnected(false);
-      status(navigator.onLine ? 'Premi Accedi con Google per ricollegare Drive.' : 'Senza connessione: i tuoi capi sono disponibili sul dispositivo.');
+      status(navigator.onLine ? 'Drive non si è ricollegato in automatico: riprova più tardi.' : 'Senza connessione: i tuoi capi sono disponibili sul dispositivo.');
     });
   }
 })();

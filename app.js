@@ -490,6 +490,15 @@ function renderWardrobe(items) {
   const present = CATS.filter(c => items.some(d => catOf(d) === c));
   if (filter === 'Preferiti' ? !favs.length : filter !== 'Tutti' && !present.includes(filter)) filter = 'Tutti';
 
+  $('#catTiles').innerHTML = items.length
+    ? CATS.filter(c => items.some(d => catOf(d) === c)).map(c => {
+        const inCat = items.filter(d => catOf(d) === c);
+        return '<button class="cat-tile' + (filter === c ? ' active' : '') + '" data-cat="' + esc(c) + '">' +
+          photoHtml(inCat[0].id, 'cat-img fade', c) +
+          '<span class="cat-name">' + esc(c) + '</span><span class="cat-n">' + inCat.length + (inCat.length === 1 ? ' capo' : ' capi') + '</span></button>';
+      }).join('')
+    : '';
+
   $('#chips').innerHTML = items.length
     ? ['Tutti', ...(favs.length ? ['Preferiti'] : []), ...present].map(c => {
         const n = c === 'Tutti' ? items.length : c === 'Preferiti' ? favs.length : items.filter(d => catOf(d) === c).length;
@@ -507,6 +516,16 @@ function renderWardrobe(items) {
 $('#wardrobe').addEventListener('click', e => {
   const card = e.target.closest('[data-open]');
   if (card) openDetail(card.dataset.open);
+});
+
+$('#catTiles').addEventListener('click', e => {
+  const tile = e.target.closest('[data-cat]');
+  if (tile) { filter = tile.dataset.cat; renderAll(); }
+});
+
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-goto]');
+  if (go) showTab(go.dataset.goto);
 });
 
 $('#chips').addEventListener('click', e => {

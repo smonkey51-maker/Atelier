@@ -32,4 +32,10 @@
     if (f.checked) haptic('confirm');
   });
 
+  // Transizione tra sezioni: dissolvenza calda con un lieve movimento verso l'alto (View Transitions)
+  const baseShowTab = showTab;
+  showTab = function (name) {
+    if (!document.startViewTransition || reduced()) return baseShowTab(name);
+    document.startViewTransition(() => baseShowTab(name));
+  };
 })();

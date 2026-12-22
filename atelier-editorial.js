@@ -28,14 +28,14 @@ const nav=document.querySelector('.tabs');if(!nav)return;
 const labels={today:'Home',wardrobe:'Guardaroba',looks:'Look',analysis:'Analisi',week:'Calendario'};
 const icons={
 today:'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',
-wardrobe:'<path d="M12 9.2V6.9A2.8 2.8 0 1 1 14.8 9.7M12 9.2 3 17.2a1.2 1.2 0 0 0 .8 2.1h16.4a1.2 1.2 0 0 0 .8-2.1z"/>',
-looks:'<rect x="8.5" y="3.5" width="12" height="12" rx="2"/><path d="M15.5 20.5H6A2.5 2.5 0 0 1 3.5 18V8.5"/>',
+wardrobe:'<path d="M9 4h6l1 3 5 3v11H3V10l5-3zM9 4c0 2 1 3 3 3s3-1 3-3"/>',
+looks:'<path d="M12 3c1.7 2.8 4.3 3.3 8 3v6c0 5-3.3 8-8 10-4.7-2-8-5-8-10V6c3.7.3 6.3-.2 8-3z"/>',
 analysis:'<path d="M4 20V12h3v8M10.5 20V5h3v15M17 20v-9h3v9"/>',
 week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>'};
 const ordered=['today','wardrobe','looks','analysis','week'];
 for(const key of ordered){let b=nav.querySelector('[data-editorial-tab="'+key+'"],[data-tab="'+key+'"]');if(!b)continue;nav.append(b);const t=b.querySelector('.nav-text');if(t)t.textContent=labels[key];const ico=b.querySelector('.nav-icon');if(ico)ico.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg>'}
 document.documentElement.classList.add('atelier-reference-layout');
-const home=document.querySelector('.atelier-editorial-hero h2');if(home)home.innerHTML='<span class="hero-kicker">Il tuo</span>Guardaroba<br>Intelligente';
+const home=document.querySelector('.atelier-editorial-hero h2');if(home)home.innerHTML='Il tuo<br>Guardaroba<br>Intelligente';
 const wardrobe=document.querySelector('#view-wardrobe .view-head h1');if(wardrobe)wardrobe.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent='Guardaroba '});
 const look=document.querySelector('#view-looks .view-head h1');if(look)look.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent='Look '});
 const profile=document.querySelector('#view-profile .view-head h1');if(profile)profile.textContent='Il tuo profilo di stile';
@@ -43,4 +43,4 @@ const profileButton=document.querySelector('#profileBtn');if(profileButton)profi
 };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run()})();
 
 /* Counts are read from the actual IndexedDB collection, never mock values. */
-(()=>{async function update(){const buttons=[...document.querySelectorAll('.atelier-category[data-category]')];if(!buttons.length||typeof all!=='function')return;try{const gs=await all();const rules={Maglieria:/maglier|maglion|pullover|felp/,Camicie:/camic|t.shirt|polo/,Capispalla:/capispall|giacc|blazer|cappott/,Pantaloni:/pantalon|jeans|denim|gurkha/,Scarpe:/scarp|sneaker|mocassin|stival/,Accessori:/accessor|cintur|bors|sciarp|cappell/};for(const b of buttons){const re=rules[b.dataset.category];const n=gs.filter(g=>re.test(String([g.tipo,g.categoria,typeof catOf==='function'?catOf(g):''].join(' ')).toLowerCase())).length;let count=b.querySelector('.atelier-category-count');if(!count){count=document.createElement('small');count.className='atelier-category-count';b.append(count)}count.textContent=n+' '+(n===1?'capo':'capi')}}catch{}}const run=()=>{update();document.querySelector('[data-tab="wardrobe"]')?.addEventListener('click',update);const w=document.getElementById('wardrobe');if(w){let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(update,150)}).observe(w,{childList:true})}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run()})();
+(()=>{async function update(){const buttons=[...document.querySelectorAll('.atelier-category[data-category]')];if(!buttons.length||typeof all!=='function')return;try{const gs=await all();const rules={Maglieria:/maglier|maglion|pullover|felp/,Camicie:/camic|t.shirt|polo/,Capispalla:/capispall|giacc|blazer|cappott/,Pantaloni:/pantalon|jeans|denim|gurkha/,Scarpe:/scarp|sneaker|mocassin|stival/,Accessori:/accessor|cintur|bors|sciarp|cappell/};for(const b of buttons){const re=rules[b.dataset.category];const n=gs.filter(g=>re.test(String([g.tipo,g.categoria,typeof catOf==='function'?catOf(g):''].join(' ')).toLowerCase())).length;let count=b.querySelector('.atelier-category-count');if(!count){count=document.createElement('small');count.className='atelier-category-count';b.append(count)}count.textContent=n+' '+(n===1?'capo':'capi')}}catch{}}const run=()=>{update();document.querySelector('[data-tab="wardrobe"]')?.addEventListener('click',update)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run()})();

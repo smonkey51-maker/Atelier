@@ -107,7 +107,6 @@
       data[p*4+3]=Math.round(255*(a>.99?1:a));
     }
     ctx.putImageData(frame,0,0);
-    try{window.atelierFixWhite?.(c);}catch{/* facoltativo */}
     return canvasBlob(c);
   }
   photo = async function(file){
@@ -174,7 +173,7 @@
     let tried;try{tried=new Set(JSON.parse(localStorage.getItem('atelier_cut_tried')||'[]'));}catch{tried=new Set();}
     await new Promise(r=>setTimeout(r,2500));
     // Versione dell'algoritmo: la precedente poteva cancellare parti di capi dal colore simile allo sfondo
-    const CUT_VER='5';
+    const CUT_VER='4';
     if(localStorage.getItem('atelier_cut_ver')!==CUT_VER){
       try{
         let back=0;
