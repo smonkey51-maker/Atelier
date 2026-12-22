@@ -4,7 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -56,7 +59,7 @@ fun Intestazione(titolo: String, quanti: Int?, descrizione: String = "", onPiu: 
 private fun Casella(reparto: Reparto, scelta: Boolean, modifier: Modifier, onCambia: () -> Unit) {
     val forma = RoundedCornerShape(14.dp)
     Box(
-        modifier.height(76.dp).clip(forma).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        modifier.height(56.dp).clip(forma).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(2.dp, if (scelta) Salvia else Color.Transparent, forma)
             .toggleable(scelta, role = Role.Checkbox) { onCambia() },
         contentAlignment = Alignment.Center,
@@ -68,11 +71,14 @@ private fun Casella(reparto: Reparto, scelta: Boolean, modifier: Modifier, onCam
     }
 }
 
+/** `libero`: nessuna pagina è aperta sopra, quindi Indietro può richiudere l'elenco completo. */
 @Composable
-fun GuardarobaSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: () -> Unit) {
+fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (String) -> Unit, onNuovo: () -> Unit) {
     var reparto by rememberSaveable { mutableStateOf<String?>(null) }
     var stato by rememberSaveable { mutableStateOf(STATI.first()) }
     var cerca by rememberSaveable { mutableStateOf("") }
+    var tutti by rememberSaveable { mutableStateOf(false) }
+    BackHandler(tutti && libero) { tutti = false }
     val visibili = remember(g, reparto, stato, cerca) {
         g.capi.filter {
             (reparto == null || it.categoria == reparto) &&
@@ -85,45 +91,70 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, o
                 "${it.tipo} ${it.colore} ${it.materiale}".contains(cerca.trim(), ignoreCase = true)
         }
     }
+    val vuoto = if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else "Nessun capo con questi filtri."
     val riga: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-    LazyVerticalGrid(
-        GridCells.Fixed(3), Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = SottoBarra + 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item(span = riga) { Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo) }
-        item(span = riga) {
-            OutlinedTextField(
-                cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
-                placeholder = { Text("Cerca un capo, colore, materiale…") },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
-            )
+    if (tutti) {
+        LazyVerticalGrid(
+            GridCells.Fixed(3), Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = SottoBarra + 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(span = riga) { TextButton({ tutti = false }, Modifier.heightIn(min = 48.dp)) { Text("← Indietro") } }
+            if (visibili.isEmpty()) item(span = riga) { Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            items(visibili, key = { it.id }) { c -> Riquadro(c, m, Modifier.animateItem()) { onCapo(c.id) } }
         }
-        item(span = riga) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                REPARTI.chunked(3).forEach { fila ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fila.forEach { r -> Casella(r, reparto == r.categoria, Modifier.weight(1f)) { reparto = if (reparto == r.categoria) null else r.categoria } }
+        return
+    }
+    Column(
+        Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo)
+        OutlinedTextField(
+            cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
+            placeholder = { Text("Cerca un capo, colore, materiale…") },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
+        )
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            REPARTI.forEach { r -> Casella(r, reparto == r.categoria, Modifier.width(104.dp)) { reparto = if (reparto == r.categoria) null else r.categoria } }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            STATI.forEach { s ->
+                Text(
+                    if (s == stato) "✓ $s" else s,
+                    Modifier.clip(RoundedCornerShape(8.dp)).clickable { stato = s }.padding(vertical = 14.dp, horizontal = 2.dp),
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (s == stato) Crema else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (visibili.isEmpty()) Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val righe = if (maxHeight >= 340.dp) 2 else 1
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val mostrati = visibili.take(righe * 3).chunked(3)
+                repeat(righe) { i ->
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val fila = mostrati.getOrNull(i).orEmpty()
+                        fila.forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight()) { onCapo(c.id) } }
+                        repeat(3 - fila.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+                if (visibili.size > righe * 3) TextButton({ tutti = true }, Modifier.fillMaxWidth().height(48.dp)) { Text("Vedi tutti i ${visibili.size} capi  →") }
             }
         }
-        item(span = riga) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                STATI.forEach { s ->
-                    Text(
-                        if (s == stato) "✓ $s" else s,
-                        Modifier.clip(RoundedCornerShape(8.dp)).clickable { stato = s }.padding(vertical = 14.dp, horizontal = 2.dp),
-                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                        color = if (s == stato) Crema else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        if (visibili.isEmpty()) item(span = riga) {
-            Text(if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else "Nessun capo con questi filtri.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        items(visibili, key = { it.id }) { c -> Riquadro(c, m, Modifier.animateItem()) { onCapo(c.id) } }
+    }
+}
+
+/** Come il riquadro, ma alto quanto lo spazio che ha: la foto prende quello che resta sopra il nome. */
+@Composable
+fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
+        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(14.dp)))
+        Text(
+            capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp,
+            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
