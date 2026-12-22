@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="nuovo" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_nuovo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.atelier.wardrobe" android:targetClass="app.atelier.wardrobe.MainActivity">
+            <extra android:name="apri" android:value="nuovo" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="look" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_look">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.atelier.wardrobe" android:targetClass="app.atelier.wardrobe.MainActivity">
+            <extra android:name="apri" android:value="look" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="oggi" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_oggi">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.atelier.wardrobe" android:targetClass="app.atelier.wardrobe.MainActivity">
+            <extra android:name="apri" android:value="oggi" />
+        </intent>
+    </shortcut>
+</shortcuts>

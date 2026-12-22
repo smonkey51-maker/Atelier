@@ -9,6 +9,7 @@ import app.atelier.wardrobe.dati.Archivio
 import app.atelier.wardrobe.dati.Capo
 import app.atelier.wardrobe.dati.Guardaroba
 import app.atelier.wardrobe.dati.Look
+import app.atelier.wardrobe.dati.scriviBackup
 import app.atelier.wardrobe.dati.unisci
 import java.time.LocalDate
 import java.util.UUID
@@ -92,6 +93,17 @@ class Modellino(app: Application) : AndroidViewModel(app) {
     }
 
     fun eliminaLook(id: String) = modifica { g -> g.copy(look = g.look.filterNot { it.id == id }) }
+
+    fun esporta(destinazione: Uri) {
+        viewModelScope.launch {
+            turno.withLock {
+                val ora = stato.value ?: return@withLock
+                withContext(Dispatchers.IO) {
+                    runCatching { getApplication<Application>().contentResolver.openOutputStream(destinazione)!!.use { scriviBackup(it, ora, archivio::foto) } }
+                }.onSuccess { avvisa("Backup salvato") }.onFailure { avvisa("Backup non riuscito") }
+            }
+        }
+    }
 
     fun importa(zip: Uri) = modifica("Importazione non riuscita: scegli il file atelier-capi.zip") { g ->
         val nuovi = archivio.importa(zip)

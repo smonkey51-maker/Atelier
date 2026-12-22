@@ -1,5 +1,12 @@
 package app.atelier.wardrobe
 
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
+import android.widget.Toast
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -20,3 +27,44 @@ fun cercaAggiornamento(installata: Long): NuovaBuild? = runCatching {
     if (1000 + numero <= installata) return null
     NuovaBuild(numero, "https://github.com/smonkey51-maker/Atelier/releases/download/build-$numero/Atelier-$numero.apk")
 }.getOrNull()
+
+/** Scarica l'APK e lo passa all'installatore di Android. Va chiamata fuori dal thread principale. */
+fun installa(contesto: Context, nuova: NuovaBuild) {
+    val c = URL(nuova.indirizzo).openConnection() as HttpURLConnection
+    c.connectTimeout = 15_000
+    c.readTimeout = 60_000
+    check(c.responseCode == 200) { "Download non riuscito" }
+    val installatore = contesto.packageManager.packageInstaller
+    val parametri = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+    // Da Android 12 l'aggiornamento di un'app installata da sé stessa può non chiedere conferma.
+    if (Build.VERSION.SDK_INT >= 31) parametri.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+    val id = installatore.createSession(parametri)
+    installatore.openSession(id).use { sessione ->
+        c.inputStream.use { entrata ->
+            sessione.openWrite("aggiornamento.apk", 0, -1).use { uscita ->
+                entrata.copyTo(uscita)
+                sessione.fsync(uscita)
+            }
+        }
+        val esito = PendingIntent.getBroadcast(
+            contesto, id, Intent(contesto, EsitoInstallazione::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+        )
+        sessione.commit(esito.intentSender)
+    }
+}
+
+/** Android chiede conferma, oppure spiega perché non ha installato. */
+class EsitoInstallazione : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                val conferma = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                conferma?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            PackageInstaller.STATUS_SUCCESS -> Unit
+            else -> Toast.makeText(context, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Installazione non riuscita", Toast.LENGTH_LONG).show()
+        }
+    }
+}

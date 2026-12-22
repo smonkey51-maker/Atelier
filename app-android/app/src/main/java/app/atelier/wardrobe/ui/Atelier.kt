@@ -1,6 +1,15 @@
 package app.atelier.wardrobe.ui
 
 import android.animation.ValueAnimator
+import java.time.LocalDate
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.produceState
+import app.atelier.wardrobe.installa
+import app.atelier.wardrobe.cercaAggiornamento
+import app.atelier.wardrobe.NuovaBuild
+import app.atelier.wardrobe.AggiornamentoAutomatico
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,8 +40,15 @@ private val VOCI = listOf(
 )
 
 @Composable
-fun Atelier(m: Modellino = viewModel()) {
+fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellino = viewModel()) {
     val g = m.guardaroba.collectAsStateWithLifecycle().value
+    val contesto = LocalContext.current
+    val nuova by produceState<NuovaBuild?>(null) {
+        value = withContext(Dispatchers.IO) {
+            cercaAggiornamento(contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode)
+        }
+    }
+    nuova?.let { n -> AggiornamentoAutomatico(n.numero.toLong()) { installa(it, n) } }
     if (g == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
@@ -44,7 +60,18 @@ fun Atelier(m: Modellino = viewModel()) {
     val memoria = rememberSaveableStateHolder()
     val importa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) m.importa(it) }
     val apriZip = { importa.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }
+    val salva = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) m.esporta(it) }
+    val salvaBackup = { salva.launch("atelier-backup-${LocalDate.now()}.zip") }
     val apri = { id: String -> pagina = "capo:$id" }
+    // Scorciatoie dell'icona.
+    LaunchedEffect(scorciatoia) {
+        when (scorciatoia) {
+            "nuovo" -> { sezione = 1; pagina = "nuovo" }
+            "look" -> { sezione = 2; pagina = null }
+            "oggi" -> { sezione = 4; pagina = null }
+        }
+        if (scorciatoia != null) consumata()
+    }
     val animato = ValueAnimator.areAnimatorsEnabled()
     val moto = if (animato) tween<IntOffset>(240, easing = FastOutSlowInEasing) else snap()
     val sfuma = if (animato) tween<Float>(180) else snap()
@@ -75,9 +102,9 @@ fun Atelier(m: Modellino = viewModel()) {
             label = "sezione",
         ) { s ->
             memoria.SaveableStateProvider(s) {
-                if (s == 0) Home(g, apriZip) { sezione = 1 }
+                if (s == 0) Home(g, apriZip, salvaBackup) { sezione = 1 }
                 else Column(Modifier.fillMaxSize()) {
-                    Testata(apriZip)
+                    Testata(apriZip, salvaBackup)
                     when (s) {
                         1 -> GuardarobaSchermata(g, m, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
