@@ -2,6 +2,16 @@ package app.atelier.wardrobe.ui
 
 import android.animation.ValueAnimator
 import java.time.LocalDate
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.platform.LocalContext
@@ -136,6 +146,23 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
                     else -> g.capi.find { "capo:${it.id}" == p }?.let { Scheda(it, m, chiudi) }
                 }
             }
+        }
+        // Sopra tutto, per qualche secondo: l'ultima azione e il tasto per annullarla.
+        val azione = m.annullabile.collectAsStateWithLifecycle().value
+        LaunchedEffect(azione) {
+            if (azione != null) {
+                delay(7000)
+                m.dimentica(azione)
+            }
+        }
+        if (azione != null) Row(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = SottoBarra)
+                .fillMaxWidth().clip(CircleShape).background(Crema).padding(start = 20.dp, end = 6.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(azione.testo, Modifier.weight(1f), color = Inchiostro, fontSize = 14.sp)
+            TextButton(m::annulla, Modifier.heightIn(min = 48.dp)) { Text("Annulla", color = Inchiostro, fontWeight = FontWeight.Bold) }
         }
     }
 }

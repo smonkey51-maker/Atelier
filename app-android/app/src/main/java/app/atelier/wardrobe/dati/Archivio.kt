@@ -34,8 +34,9 @@ class Archivio(private val contesto: Context) {
         foto(id).outputStream().use { immagine.compress(Bitmap.CompressFormat.JPEG, 88, it) }
     }
 
-    fun eliminaFoto(id: String) {
-        foto(id).delete()
+    fun tieniSoloFoto(ids: List<String>) {
+        val servono = ids.map { foto(it).name }.toSet()
+        cartellaFoto.listFiles()?.filter { it.name !in servono }?.forEach { it.delete() }
     }
 
     /** Legge lo zip della cartella ATELIER scaricata da Drive. */
