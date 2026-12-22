@@ -112,7 +112,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
             label = "sezione",
         ) { s ->
             memoria.SaveableStateProvider(s) {
-                if (s == 0) Home(g, apriZip, salvaBackup) { sezione = 1 }
+                if (s == 0) Home(g, apriZip, salvaBackup)
                 else Column(Modifier.fillMaxSize()) {
                     Testata(apriZip, salvaBackup)
                     when (s) {

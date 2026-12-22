@@ -57,9 +57,9 @@ private fun Filetto() {
     Box(Modifier.width(56.dp).height(1.dp).background(Color.White.copy(alpha = 0.7f)))
 }
 
-/** La copertina: la campagna a tutto schermo, il titolo e un solo invito. */
+/** La copertina: la campagna a tutto schermo, e il titolo. */
 @Composable
-fun Home(g: Guardaroba, onImporta: () -> Unit, onSalva: () -> Unit, onEsplora: () -> Unit) {
+fun Home(g: Guardaroba, onImporta: () -> Unit, onSalva: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Image(painterResource(R.drawable.campagna), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
@@ -82,12 +82,15 @@ fun Home(g: Guardaroba, onImporta: () -> Unit, onSalva: () -> Unit, onEsplora: (
             Text("IL TUO", fontSize = 13.sp, letterSpacing = 6.sp, color = Crema.copy(alpha = 0.85f))
             Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
             Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 20.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = Crema)
-            Box(Modifier.padding(vertical = 4.dp).width(48.dp).height(2.dp).background(Oro))
-            Button(
-                if (g.capi.isEmpty()) onImporta else onEsplora,
-                Modifier.fillMaxWidth().height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
-            ) { Text(if (g.capi.isEmpty()) "Importa i tuoi capi   →" else "Esplora il guardaroba   →", fontSize = 16.sp) }
+            // Il guardaroba si apre dalla barra in basso: qui resta solo l'invito a importare, quando è vuoto.
+            if (g.capi.isEmpty()) {
+                Box(Modifier.padding(vertical = 4.dp).width(48.dp).height(2.dp).background(Oro))
+                Button(
+                    onImporta,
+                    Modifier.fillMaxWidth().height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
+                ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
+            }
         }
     }
 }
