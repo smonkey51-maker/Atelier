@@ -81,8 +81,10 @@ fun Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () ->
         AvvisoBuild()
         if (g.capi.isEmpty()) {
             Text("Il tuo guardaroba è vuoto", style = MaterialTheme.typography.headlineMedium)
-            Text("Porta qui i capi del sito: in Google Drive scarica la cartella ATELIER (diventa uno zip) e importalo. Oppure aggiungi il primo capo da Guardaroba.")
-            Button(onImporta) { Text("Importa lo zip di Drive") }
+            Text("Porta qui i capi che avevi sul sito, in due tocchi. Oppure aggiungi il primo capo da Guardaroba.")
+            val browser = LocalUriHandler.current
+            Button({ browser.openUri("https://atelier-personal-wardrobe.vercel.app/esporta.html") }, Modifier.fillMaxWidth()) { Text("1 · Scarica i capi dal sito") }
+            OutlinedButton(onImporta, Modifier.fillMaxWidth()) { Text("2 · Importa il file") }
         } else {
             Text("Idea per oggi", style = MaterialTheme.typography.headlineMedium)
             if (idea.isEmpty()) Text("Servono capi puliti: maglie o camicie, pantaloni e scarpe.")
@@ -103,7 +105,7 @@ fun Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () ->
                     items(lavaggio, key = { it.id }) { c -> Riquadro(c, m, Modifier.width(120.dp)) { onCapo(c.id) } }
                 }
             }
-            TextButton(onImporta) { Text("Importa lo zip di Drive") }
+            TextButton(onImporta) { Text("Importa un file di capi") }
         }
     }
 }

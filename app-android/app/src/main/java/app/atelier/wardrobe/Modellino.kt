@@ -85,7 +85,7 @@ class Modellino(app: Application) : AndroidViewModel(app) {
 
     fun eliminaLook(id: String) = modifica { g -> g.copy(look = g.look.filterNot { it.id == id }) }
 
-    fun importa(zip: Uri) = modifica("Importazione non riuscita: serve lo zip della cartella ATELIER") { g ->
+    fun importa(zip: Uri) = modifica("Importazione non riuscita: scegli il file atelier-capi.zip") { g ->
         val nuovi = archivio.importa(zip)
         require(nuovi.capi.isNotEmpty() || nuovi.look.isNotEmpty())
         unisci(g, nuovi)
