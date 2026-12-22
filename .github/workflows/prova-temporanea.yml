@@ -23,6 +23,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          disable-animations: false
           script: bash .prova/prova.sh
       - uses: actions/upload-artifact@v7
         if: always()

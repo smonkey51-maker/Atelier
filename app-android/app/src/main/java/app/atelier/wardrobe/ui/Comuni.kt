@@ -22,6 +22,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.animation.animateColorAsState
@@ -57,6 +61,7 @@ private val miniature = object : LruCache<String, ImageBitmap>((Runtime.getRunti
 @Composable
 fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400) {
     val chiave = "${file.path}:${file.lastModified()}:$lato"
+    val giaPronta = remember(chiave) { miniature.get(chiave) != null }
     val immagine by produceState(miniature.get(chiave), chiave) {
         if (value == null) value = withContext(Dispatchers.IO) {
             val misure = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -68,8 +73,11 @@ fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400)
     }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         val pronta = immagine
-        if (pronta != null) Image(pronta, capo.nome, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-        else Text(capo.nome, Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+        if (pronta != null) {
+            val velo = remember(chiave) { Animatable(if (giaPronta) 1f else 0f) }
+            LaunchedEffect(chiave) { velo.animateTo(1f, tween(180)) }
+            Image(pronta, capo.nome, Modifier.matchParentSize().graphicsLayer { alpha = velo.value }, contentScale = ContentScale.Crop)
+        } else if (!file.exists()) Text(capo.nome, Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
     }
 }
 
