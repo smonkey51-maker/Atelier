@@ -9,17 +9,15 @@ jobs:
   emulatore:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.9.4'
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
       - name: Costruisci l'APK
         working-directory: android-app
-        run: gradle assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
       - name: Abilita KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -27,14 +25,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: "37.0"
+          target: google_apis
           arch: x86_64
           script: |
             adb install -r android-app/app/build/outputs/apk/release/app-release.apk
             adb logcat -c
             adb shell am start -W -n app.atelier.wardrobe/.MainActivity
             sleep 20
-            adb logcat -d -s AndroidRuntime:E | head -60 > crash.txt
-            cat crash.txt
-            if grep -q "FATAL EXCEPTION" crash.txt; then echo "L'app è andata in crash all'avvio"; exit 1; fi
-            adb shell pidof app.atelier.wardrobe
+            adb logcat -d -s AndroidRuntime:E > crash.txt
+            head -60 crash.txt
+            if grep -q "Process: app.atelier.wardrobe" crash.txt; then echo "L'app è andata in crash all'avvio"; exit 1; fi
+            adb shell pidof app.atelier.wardrobe || { adb logcat -d | grep -iE "atelier|androidbrowserhelper|TrustedWeb" | tail -60; adb shell dumpsys activity activities | grep -iE "ResumedActivity|atelier" | head -20; exit 1; }
