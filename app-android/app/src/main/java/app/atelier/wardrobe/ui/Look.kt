@@ -28,7 +28,7 @@ private fun Mosaico(capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
     @Composable
     fun Pezzo(c: Capo, modifier: Modifier) =
         Foto(c, m.archivio.foto(c.id), modifier.clip(RoundedCornerShape(14.dp)).clickable { onCapo(c.id) })
-    Row(Modifier.fillMaxWidth().aspectRatio(0.8f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().aspectRatio(0.95f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Pezzo(capi.first(), Modifier.weight(1f).aspectRatio(0.75f))
         if (capi.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             capi.drop(1).take(2).forEach { Pezzo(it, Modifier.weight(1f).fillMaxWidth()) }

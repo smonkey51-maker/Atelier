@@ -1,9 +1,11 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -36,6 +38,8 @@ fun Tema(contenuto: @Composable () -> Unit) {
             displayLarge = serif(base.displayLarge), displaySmall = serif(base.displaySmall).copy(fontSize = base.displaySmall.fontSize * 1.15f),
             headlineMedium = serif(base.headlineMedium), titleLarge = serif(base.titleLarge).copy(fontSize = base.titleLarge.fontSize * 1.15f),
         ),
-        content = contenuto,
-    )
+    ) {
+        // Il colore dei testi vale anche dove non c'è un contenitore Material.
+        CompositionLocalProvider(LocalContentColor provides Crema, content = contenuto)
+    }
 }

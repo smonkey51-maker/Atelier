@@ -8,8 +8,8 @@ adb shell run-as $P mkdir -p files/foto
 adb shell run-as $P cp /data/local/tmp/guardaroba.json files/guardaroba.json
 while read id nome; do
   python3 -c "from PIL import Image; Image.open('.prova/img/$nome.webp').convert('RGB').save('/tmp/$id.jpg')"
-  adb push /tmp/$id.jpg /data/local/tmp/$id.jpg
-  adb shell run-as $P cp /data/local/tmp/$id.jpg files/foto/$id.jpg
+  adb push /tmp/$id.jpg /data/local/tmp/$id.jpg </dev/null
+  adb shell run-as $P cp /data/local/tmp/$id.jpg files/foto/$id.jpg </dev/null
 done < .prova/foto.txt
 mkdir -p schermate
 adb shell am start -W -n $P/.MainActivity
