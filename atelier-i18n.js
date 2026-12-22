@@ -220,11 +220,13 @@
         const iterator=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
         let n;while((n=iterator.nextNode())){if(n.nodeType===Node.TEXT_NODE)nodeText(n);else attrs(n);}
       }
-      document.documentElement.lang=lang;
+      if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
       const toggle=document.querySelector('#atelierLanguage');
-      if(toggle){toggle.innerHTML='<span'+(lang==='it'?' class="on"':'')+'>IT</span><span'+(lang==='en'?' class="on"':'')+'>EN</span>';toggle.setAttribute('aria-label',lang==='it'?'Switch to English':'Passa all’italiano');toggle.setAttribute('title',lang==='it'?'English':'Italiano');}
-    }finally{busy=false;}
+      // Si riscrive solo al cambio lingua: riscriverlo a ogni passata riattiva l'osservatore all'infinito.
+      if(toggle&&toggle.dataset.lang!==lang){toggle.dataset.lang=lang;toggle.innerHTML='<span'+(lang==='it'?' class="on"':'')+'>IT</span><span'+(lang==='en'?' class="on"':'')+'>EN</span>';toggle.setAttribute('aria-label',lang==='it'?'Switch to English':'Passa all’italiano');toggle.setAttribute('title',lang==='it'?'English':'Italiano');}
+    }finally{observer?.takeRecords();busy=false;}
   }
+  let observer;
   function schedule(){
     if(scheduled)return;scheduled=true;
     requestAnimationFrame(()=>{scheduled=false;walk();});
@@ -239,7 +241,7 @@
       lang=lang==='it'?'en':'it';localStorage.setItem(KEY,lang);
       walk();document.dispatchEvent(new CustomEvent('atelier:languagechange',{detail:{language:lang}}));
     });
-    const observer=new MutationObserver(records=>{
+    observer=new MutationObserver(records=>{
       if(busy)return;
       if(records.some(r=>r.type==='childList'||r.type==='characterData'||(r.type==='attributes'&&attrNames.includes(r.attributeName))))schedule();
     });

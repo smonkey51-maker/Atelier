@@ -1,50 +1,46 @@
 /* ATELIER · Android 16: barra di navigazione flottante a pillola e movimento a molla.
    Ultimo foglio del pacchetto: i colori restano quelli del tema (chiaro e scuro). */
 :root{
-  --molla:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.4%,1.068 22.5%,1.089 25.9%,1.086 29.8%,1.022 40.6%,.989 49.3%,.996 70%,1);
-  --molla-tempo:.55s;
+  /* Movimento: partenza decisa e arrivo morbido; si animano solo transform e opacity. */
+  --curva:cubic-bezier(.2,.8,.2,1);
+  --tempo:.26s;
 }
 
 @media (max-width:760px){
-  html body .tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:480px!important;margin:0 auto!important;height:66px!important;padding:7px!important;display:flex!important;align-items:center!important;gap:2px!important;overflow:visible!important;
+  html body .tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:480px!important;margin:0 auto!important;height:66px!important;padding:6px!important;display:flex!important;align-items:stretch!important;gap:0!important;overflow:visible!important;
     border:1px solid color-mix(in srgb,var(--text) 10%,transparent)!important;border-radius:999px!important;
-    background:color-mix(in srgb,var(--bg) 86%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
-    box-shadow:0 14px 36px rgba(20,14,10,.18),0 2px 6px rgba(20,14,10,.08)!important}
-  html body .tabs::before,html body .tabs::after{display:none!important}
-  html body .tabs .tab{flex:1 1 0!important;min-width:44px!important;min-height:50px!important;height:50px!important;padding:0 6px!important;border-radius:999px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;color:var(--muted)!important;overflow:hidden!important;
-    transition:flex-grow var(--molla-tempo) var(--molla),background-color .25s ease,color .25s ease,transform var(--molla-tempo) var(--molla)!important}
+    background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    box-shadow:0 8px 24px rgba(20,14,10,.16)!important}
+  /* Una sola pillola che scorre: le voci non cambiano misura, quindi la pagina non va ridisegnata */
+  html:root:root body .tabs::before{content:""!important;display:block!important;position:absolute!important;inset:auto!important;top:6px!important;bottom:6px!important;left:6px!important;width:calc((100% - 12px)/var(--n,5))!important;height:auto!important;border-radius:999px!important;background:var(--text)!important;
+    transform:translateX(calc(var(--i,0)*100%));opacity:var(--pillola,1);transition:transform var(--tempo) var(--curva),opacity var(--tempo) ease!important;pointer-events:none}
+  html body .tabs::after{display:none!important}
+  html body .tabs .tab{position:relative!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;padding:0 2px!important;border-radius:999px!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;color:var(--muted)!important;transition:color var(--tempo) ease!important}
   html body .tabs .tab::after{display:none!important}
-  html body .tabs .tab .nav-icon{flex:0 0 auto!important;display:grid!important;place-items:center!important;width:22px!important;height:22px!important;background:none!important}
-  html body .tabs .tab .nav-text{display:block!important;max-width:0;margin-left:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:12px!important;font-weight:600!important;letter-spacing:.01em!important;color:inherit!important;
-    transition:max-width var(--molla-tempo) var(--molla),margin-left var(--molla-tempo) var(--molla),opacity .2s ease}
-  html body .tabs .tab[aria-selected="true"]{flex-grow:2.7!important;background:var(--text)!important;color:var(--bg)!important}
-  html body .tabs .tab[aria-selected="true"] .nav-text{max-width:100px;margin-left:8px;opacity:1;color:var(--bg)!important}
-  html:root:root body .tabs .tab[aria-selected="true"] .nav-icon svg{stroke:var(--bg)!important;color:var(--bg)!important;animation:icona-molla var(--molla-tempo) var(--molla)}
-  html:root:root body .tabs .tab[aria-selected="true"] .nav-icon svg *{stroke:var(--bg)!important}
-  html body .tabs .tab:active{transform:scale(.92)}
+  html body .tabs .tab .nav-icon{display:grid!important;place-items:center!important;width:22px!important;height:22px!important;background:none!important}
+  html body .tabs .tab .nav-text{display:block!important;max-width:100%;overflow:hidden;white-space:nowrap;font-size:10px!important;font-weight:600!important;letter-spacing:0!important;color:inherit!important}
+  html:root:root body .tabs .tab[aria-selected="true"]{color:var(--bg)!important}
+  html:root:root body .tabs .tab[aria-selected="true"] .nav-text{color:var(--bg)!important}
+  html:root:root body .tabs .tab[aria-selected="true"] .nav-icon svg,
+  html:root:root body .tabs .tab[aria-selected="true"] .nav-icon svg *{stroke:var(--bg)!important;color:var(--bg)!important}
   html body main{bottom:calc(82px + env(safe-area-inset-bottom))!important}
   html body .toast{bottom:calc(88px + env(safe-area-inset-bottom))!important}
 
   /* Finestre come fogli che salgono dal basso */
-  html body dialog[open]{margin:auto auto 0!important;width:100%!important;max-width:560px!important;border-radius:32px 32px 0 0!important;animation:foglio var(--molla-tempo) var(--molla)}
-  html body dialog[open]::backdrop{animation:velo .3s ease}
+  html body dialog[open]{margin:auto auto 0!important;width:100%!important;max-width:560px!important;border-radius:32px 32px 0 0!important;animation:foglio .28s var(--curva)}
 }
 
-/* Cambio sezione: scivola dal lato della voce scelta, poi le schede entrano in sequenza */
-.entra-destra{animation:entra-destra var(--molla-tempo) var(--molla) both}
-.entra-sinistra{animation:entra-sinistra var(--molla-tempo) var(--molla) both}
-.entra-scheda{animation:sali var(--molla-tempo) var(--molla) backwards;animation-delay:var(--ritardo,0ms)}
-html body main .btn:active,html body main .chip:active{transform:scale(.96)}
-html body main .btn,html body main .chip{transition:transform var(--molla-tempo) var(--molla),background-color .2s ease,color .2s ease}
+/* Cambio sezione: un solo movimento, breve, dal lato della voce scelta */
+html body [role='tabpanel']:not(.hidden){animation:none}
+.entra-destra{animation:entra-destra var(--tempo) var(--curva)!important}
+.entra-sinistra{animation:entra-sinistra var(--tempo) var(--curva)!important}
+html body main .btn:active,html body main .chip:active{transform:scale(.97)}
 
-@keyframes entra-destra{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
-@keyframes entra-sinistra{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
-@keyframes sali{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes icona-molla{from{transform:scale(.6) rotate(-10deg)}to{transform:none}}
-@keyframes foglio{from{transform:translateY(100%)}to{transform:none}}
-@keyframes velo{from{opacity:0}}
+@keyframes entra-destra{from{opacity:0;transform:translate3d(18px,0,0)}}
+@keyframes entra-sinistra{from{opacity:0;transform:translate3d(-18px,0,0)}}
+@keyframes foglio{from{transform:translate3d(0,100%,0)}}
 
 @media (prefers-reduced-motion:reduce){
-  .entra-destra,.entra-sinistra,.entra-scheda,html body dialog[open],html:root:root body .tabs .tab[aria-selected="true"] .nav-icon svg{animation:none!important}
-  html body .tabs .tab,html body .tabs .tab .nav-text{transition:none!important}
+  .entra-destra,.entra-sinistra,html body dialog[open]{animation:none!important}
+  html:root:root body .tabs::before,html body .tabs .tab{transition:none!important}
 }

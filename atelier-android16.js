@@ -1,35 +1,36 @@
-// ATELIER · Android 16: anima il cambio di sezione. Guarda quale sezione diventa visibile,
-// così vale per tutte le strade che la aprono (barra, pulsanti, frecce indietro).
+// ATELIER · Android 16: fa scorrere la pillola della barra e anima il cambio di sezione.
+// Guarda solo le classi delle sezioni e la voce scelta, così non pesa mentre le immagini caricano.
 (() => {
-  const main = document.querySelector('main');
-  if (!main || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const barra = document.querySelector('.tabs');
   const ordine = ['today', 'wardrobe', 'add', 'looks', 'analysis', 'week', 'profile', 'diary'];
-  const visibile = () => ordine.find(v => {
-    const s = document.getElementById('view-' + v);
-    return s && !s.classList.contains('hidden') && getComputedStyle(s).display !== 'none';
-  });
+  const sezioni = ordine.map(v => document.getElementById('view-' + v)).filter(Boolean);
+
+  if (barra) {
+    const pillola = () => {
+      const voci = [...barra.querySelectorAll('.tab')].filter(t => !t.hidden && !t.classList.contains('hidden'));
+      const i = voci.findIndex(t => t.getAttribute('aria-selected') === 'true');
+      barra.style.setProperty('--n', voci.length);
+      barra.style.setProperty('--pillola', i < 0 ? 0 : 1);
+      if (i >= 0) barra.style.setProperty('--i', i);
+    };
+    new MutationObserver(pillola).observe(barra, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] });
+    pillola();
+  }
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const visibile = () => sezioni.find(s => !s.classList.contains('hidden'));
   let attuale = visibile();
-
-  const anima = (el, classe) => {
-    el.classList.add(classe);
-    el.addEventListener('animationend', function fine(e) {
-      if (e.target !== el) return;
-      el.classList.remove(classe);
-      el.removeEventListener('animationend', fine);
-    });
-  };
-
-  new MutationObserver(() => {
+  const osserva = new MutationObserver(() => {
     const nuova = visibile();
     if (!nuova || nuova === attuale) return;
-    const avanti = ordine.indexOf(nuova) > ordine.indexOf(attuale);
+    const classe = sezioni.indexOf(nuova) > sezioni.indexOf(attuale) ? 'entra-destra' : 'entra-sinistra';
     attuale = nuova;
-    const sezione = document.getElementById('view-' + nuova);
-    anima(sezione, avanti ? 'entra-destra' : 'entra-sinistra');
-    sezione.querySelectorAll('.idea-card, .view-head, .look, .card').forEach((el, i) => {
-      if (i > 7) return;
-      el.style.setProperty('--ritardo', `${60 + i * 45}ms`);
-      anima(el, 'entra-scheda');
+    nuova.classList.add(classe);
+    nuova.addEventListener('animationend', function fine(e) {
+      if (e.target !== nuova) return;
+      nuova.classList.remove(classe);
+      nuova.removeEventListener('animationend', fine);
     });
-  }).observe(main, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  sezioni.forEach(s => osserva.observe(s, { attributes: true, attributeFilter: ['class'] }));
 })();

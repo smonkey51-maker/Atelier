@@ -32,12 +32,4 @@
     if (f.checked) haptic('confirm');
   });
 
-  // Transizione tra sezioni: dissolvenza calda con un lieve movimento verso l'alto (View Transitions)
-  const baseShowTab = showTab;
-  showTab = function (name) {
-    if (!document.startViewTransition || reduced()) return baseShowTab(name);
-    const vt = document.startViewTransition(() => baseShowTab(name));
-    // se parte una nuova transizione la precedente viene saltata: non è un errore
-    for (const k of ['ready', 'finished', 'updateCallbackDone']) vt[k]?.catch?.(() => {});
-  };
 })();
