@@ -36,4 +36,10 @@ class RegoleTest {
         val capi = listOf(Capo("a", "Maglieria", stato = "lavatrice"), Capo("b", "Maglieria"), Capo("c", "Scarpe"))
         assertEquals(listOf("b", "c"), ideaDelGiorno(capi, 0).map { it.id })
     }
+
+    @Test fun contaSoloICapiUsatiDiRecente() {
+        val oggi = java.time.LocalDate.parse("2026-12-22")
+        val capi = listOf(Capo("a", indossato = listOf("2026-12-01")), Capo("b", indossato = listOf("2026-10-01")), Capo("c"))
+        assertEquals(listOf("a"), usatiDa(capi, oggi, 30).map { it.id })
+    }
 }

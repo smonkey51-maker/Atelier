@@ -1,37 +1,45 @@
 package app.atelier.wardrobe.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import app.atelier.wardrobe.R
 
-private val Giorno = lightColorScheme(
-    primary = Color(0xFF1F1B18), onPrimary = Color(0xFFF7F4EF), background = Color(0xFFF7F4EF), onBackground = Color(0xFF1F1B18),
-    surface = Color(0xFFF7F4EF), onSurface = Color(0xFF1F1B18), surfaceContainer = Color(0xFFFFFDF9), surfaceVariant = Color(0xFFEDE7DF),
-    onSurfaceVariant = Color(0xFF6F665E), outline = Color(0xFFDDD5CA), secondary = Color(0xFF9A6B36),
-    secondaryContainer = Color(0xFFEFE4D2), onSecondaryContainer = Color(0xFF1F1B18),
-)
-private val Notte = darkColorScheme(
-    primary = Color(0xFFF2EEE7), onPrimary = Color(0xFF151311), background = Color(0xFF151311), onBackground = Color(0xFFF2EEE7),
-    surface = Color(0xFF151311), onSurface = Color(0xFFF2EEE7), surfaceContainer = Color(0xFF1F1C19), surfaceVariant = Color(0xFF2A2622),
-    onSurfaceVariant = Color(0xFFAFA69D), outline = Color(0xFF3A342F), secondary = Color(0xFFD0A46B),
-    secondaryContainer = Color(0xFF3A3127), onSecondaryContainer = Color(0xFFF2EEE7),
+val Cormorant = FontFamily(Font(R.font.cormorant_500, FontWeight.Medium), Font(R.font.cormorant_600, FontWeight.SemiBold))
+
+val Crema = Color(0xFFF2EFE8)
+val Salvia = Color(0xFFB7C3A8)
+val Oro = Color(0xFFC5A066)
+val Inchiostro = Color(0xFF1A1A18)
+
+// I colori del sito: fondo antracite caldo, testi crema, comandi in salvia.
+private val Colori = darkColorScheme(
+    primary = Salvia, onPrimary = Color(0xFF1C1F18), background = Inchiostro, onBackground = Crema,
+    surface = Inchiostro, onSurface = Crema, surfaceContainer = Color(0xFF242521), surfaceContainerHigh = Color(0xFF2B2C28),
+    surfaceContainerHighest = Color(0xFF2B2C28), surfaceVariant = Color(0xFF2B2C28), onSurfaceVariant = Color(0xFFA7A69C),
+    outline = Color(0xFF45463F), outlineVariant = Color(0xFF34352F), secondary = Oro,
+    secondaryContainer = Crema, onSecondaryContainer = Inchiostro,
 )
 
 @Composable
 fun Tema(contenuto: @Composable () -> Unit) {
     val base = Typography()
+    fun serif(s: androidx.compose.ui.text.TextStyle) = s.copy(fontFamily = Cormorant, fontWeight = FontWeight.Medium)
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Notte else Giorno,
+        colorScheme = Colori,
         typography = base.copy(
-            displaySmall = base.displaySmall.copy(fontFamily = FontFamily.Serif),
-            headlineMedium = base.headlineMedium.copy(fontFamily = FontFamily.Serif),
-            titleLarge = base.titleLarge.copy(fontFamily = FontFamily.Serif),
+            displayLarge = serif(base.displayLarge), displaySmall = serif(base.displaySmall).copy(fontSize = base.displaySmall.fontSize * 1.15f),
+            headlineMedium = serif(base.headlineMedium), titleLarge = serif(base.titleLarge).copy(fontSize = base.titleLarge.fontSize * 1.15f),
         ),
-        content = contenuto,
-    )
+    ) {
+        // Il colore dei testi vale anche dove non c'è un contenitore Material.
+        CompositionLocalProvider(LocalContentColor provides Crema, content = contenuto)
+    }
 }

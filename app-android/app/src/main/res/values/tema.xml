@@ -1,7 +1,6 @@
 <resources>
-    <color name="fondo">#F7F4EF</color>
+    <color name="fondo">#1A1A18</color>
     <style name="Theme.Atelier" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fondo</item>
-        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

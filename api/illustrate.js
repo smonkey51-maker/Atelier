@@ -34,6 +34,7 @@ function prompt(g) {
     text(g.vestibilita, 40) && 'Vestibilità: ' + text(g.vestibilita, 40)
   ].filter(Boolean).join('. ');
   return 'High-fashion Italian luxury house editorial still-life photograph of one garment, described in Italian: ' + details + '. ' +
+    'This is a menswear wardrobe: show only this item, styled for a man, with no handbags, heels, jewellery or other accessories beside it. ' +
     'Preserve the exact item category, silhouette, construction, colour, material and pattern from the description; do not invent embellishments, hardware or branding. ' +
     'Show the complete garment in a refined front view, neatly laid flat or on an invisible form; shoes and accessories as a precise luxury product still life. ' +
     'Art direction: sculptural pale travertine and warm ivory plaster, restrained Milanese modernist architecture, tactile natural stone, precise composition, directional late-afternoon sunlight, rich but believable shadows, nuanced fabric detail, quiet cinematic contrast, high-end fashion campaign photography. ' +

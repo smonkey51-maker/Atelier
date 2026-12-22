@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
@@ -25,8 +26,8 @@ import app.atelier.wardrobe.Modellino
 import app.atelier.wardrobe.R
 
 private val VOCI = listOf(
-    Voce("Oggi", R.drawable.ic_oggi), Voce("Guardaroba", R.drawable.ic_guardaroba),
-    Voce("Look", R.drawable.ic_look), Voce("Analisi", R.drawable.ic_analisi),
+    Voce("Home", R.drawable.ic_oggi), Voce("Guardaroba", R.drawable.ic_guardaroba), Voce("Look", R.drawable.ic_look),
+    Voce("Analisi", R.drawable.ic_analisi), Voce("Calendario", R.drawable.ic_calendario),
 )
 
 @Composable
@@ -65,8 +66,10 @@ fun Atelier(m: Modellino = viewModel()) {
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize()) {
+            // La home è a tutto schermo; le altre sezioni hanno la testata con il nome.
+            if (sezione != 0) Testata(apriZip)
             AnimatedContent(
-                sezione, Modifier.weight(1f).statusBarsPadding(),
+                sezione, Modifier.weight(1f),
                 transitionSpec = {
                     val verso = if (targetState > initialState) 1 else -1
                     (slideInHorizontally(moto) { verso * it / 10 } + fadeIn(sfuma)) togetherWith fadeOut(if (animato) tween(80) else snap())
@@ -75,15 +78,16 @@ fun Atelier(m: Modellino = viewModel()) {
             ) { s ->
                 memoria.SaveableStateProvider(s) {
                     when (s) {
-                        0 -> Oggi(g, m, apri, apriZip)
+                        0 -> Home(g, apriZip) { sezione = 1 }
                         1 -> GuardarobaSchermata(g, m, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
-                        else -> Analisi(g)
+                        3 -> Analisi(g, apri)
+                        else -> Calendario(g, m, apri) { pagina = "look" }
                     }
                 }
             }
-            Barra(VOCI, sezione) { sezione = it }
         }
+        Barra(VOCI, sezione, Modifier.align(Alignment.BottomCenter)) { sezione = it }
         AnimatedContent(
             pagina, Modifier.fillMaxSize(),
             transitionSpec = { (slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma)) },
