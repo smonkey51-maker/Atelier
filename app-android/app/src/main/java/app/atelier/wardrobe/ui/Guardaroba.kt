@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.core.spring
@@ -49,13 +50,20 @@ private val REPARTI = listOf(
 
 private val STATI = listOf("Disponibili", "In lavatrice", "Pezzi iconici", "Tutti")
 
+/** Il selettore che prende il posto del titolo nelle sezioni raggruppate. */
+val LocalSezioni = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
+
 /** Titolo di sezione con il conteggio accanto e il più in salvia. */
 @Composable
 fun Intestazione(titolo: String, quanti: Int?, descrizione: String = "", onPiu: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(titolo, style = MaterialTheme.typography.displaySmall, maxLines = 1)
-        if (quanti != null) Text("$quanti", Modifier.padding(start = 8.dp, top = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.weight(1f))
+        val sezioni = LocalSezioni.current
+        if (sezioni != null) sezioni(Modifier.weight(1f).padding(end = 8.dp))
+        else {
+            Text(titolo, style = MaterialTheme.typography.displaySmall, maxLines = 1)
+            if (quanti != null) Text("$quanti", Modifier.padding(start = 8.dp, top = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.weight(1f))
+        }
         LocalProfilo.current()
         if (onPiu != null) FilledIconButton(onPiu, Modifier.padding(start = 4.dp).size(52.dp), shape = CircleShape) { Icon(painterResource(R.drawable.ic_piu), descrizione) }
     }
@@ -145,8 +153,8 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
 
 /** Tasti uniti di Android 17: quello scelto diventa una pillola, gli altri restano squadrati. */
 @Composable
-fun Unite(voci: List<String>, scelta: Int, onScegli: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         voci.forEachIndexed { i, voce ->
             val qui = i == scelta
             val dentro by animateDpAsState(if (qui) 24.dp else 6.dp, spring(dampingRatio = 0.6f), label = "angoli")

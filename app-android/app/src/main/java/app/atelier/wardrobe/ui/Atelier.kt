@@ -47,9 +47,11 @@ import app.atelier.wardrobe.Modellino
 import app.atelier.wardrobe.R
 
 private val VOCI = listOf(
-    Voce("Home", R.drawable.ic_oggi), Voce("Guardaroba", R.drawable.ic_guardaroba), Voce("Look", R.drawable.ic_look),
-    Voce("Analisi", R.drawable.ic_analisi), Voce("Calendario", R.drawable.ic_calendario),
+    Voce("Home", R.drawable.ic_oggi), Voce("Guardaroba", R.drawable.ic_guardaroba), Voce("Calendario", R.drawable.ic_calendario),
 )
+
+/** Sezioni: 0 Home, 1 Capi, 2 Look, 3 Analisi, 4 Calendario. Le tre in mezzo stanno sotto Guardaroba. */
+private val DENTRO = listOf("Capi", "Look", "Analisi")
 
 @Composable
 fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellino = viewModel()) {
@@ -66,6 +68,8 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         return
     }
     var sezione by rememberSaveable { mutableIntStateOf(0) }
+    var ultima by rememberSaveable { mutableIntStateOf(1) }
+    if (sezione in 1..3) ultima = sezione
     // Pagina aperta sopra le sezioni: "capo:<id>", "nuovo", "look" o nessuna.
     var pagina by rememberSaveable { mutableStateOf<String?>(null) }
     var gesto by remember { mutableFloatStateOf(0f) }
@@ -115,7 +119,12 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         ) { s ->
             memoria.SaveableStateProvider(s) {
                 if (s == 0) Home(g, apriZip, salvaBackup)
-                else CompositionLocalProvider(LocalProfilo provides { MenuProfilo(apriZip, salvaBackup) }) {
+                else CompositionLocalProvider(
+                    LocalProfilo provides { MenuProfilo(apriZip, salvaBackup) },
+                    LocalSezioni provides if (s in 1..3) {
+                        { modifier -> Unite(DENTRO, s - 1, modifier) { sezione = it + 1 } }
+                    } else null,
+                ) {
                   Column(Modifier.fillMaxSize().statusBarsPadding()) {
                     when (s) {
                         1 -> GuardarobaSchermata(g, m, pagina == null, apri) { pagina = "nuovo" }
@@ -127,7 +136,8 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
                 }
             }
         }
-        Barra(VOCI, sezione, Modifier.align(Alignment.BottomCenter)) { sezione = it }
+        val voce = when (sezione) { 0 -> 0; 4 -> 2; else -> 1 }
+        Barra(VOCI, voce, Modifier.align(Alignment.BottomCenter)) { sezione = when (it) { 0 -> 0; 2 -> 4; else -> ultima } }
         AnimatedContent(
             pagina, Modifier.fillMaxSize(),
             transitionSpec = { ((slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma))) using null },
