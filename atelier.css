@@ -164,7 +164,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 /* Navigazione inferiore a pillola */
 .tabs { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,17,14,.12); z-index: 20; }
 .tab { flex: 0 0 auto; height: 56px; min-width: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
-.tab[aria-selected="true"] { flex: 1 1 auto; background: var(--dark); color: var(--dark-ink); }
+.tab[aria-selected="true"] { flex: 0 0 auto; background: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); color: var(--text); }
 .tab .nav-icon svg { width: 22px; height: 22px; }
 .tab .nav-text { display: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tab[aria-selected="true"] .nav-text { display: inline; }
