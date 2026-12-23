@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import app.atelier.wardrobe.Modellino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,23 +28,23 @@ import java.time.LocalDate
 private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Insight")
 
 @Composable
-private fun Cartella(contenuto: @Composable ColumnScope.() -> Unit) {
+private fun Cartella(modifier: Modifier = Modifier, contenuto: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = contenuto,
     )
 }
 
 @Composable
-private fun Barre(titolo: String, voci: List<String>) {
+private fun Barre(titolo: String, voci: List<String>, modifier: Modifier) {
     val conteggi = voci.filter { it.isNotBlank() }.groupingBy { it.trim().lowercase().replaceFirstChar(Char::uppercase) }.eachCount().entries.sortedByDescending { it.value }.take(6)
-    Cartella {
+    Cartella(modifier) {
         Text(titolo, style = MaterialTheme.typography.titleLarge)
         if (conteggi.isEmpty()) Text("Nessun dato nelle schede.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         conteggi.forEach { (nome, quanti) ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
                 Text("$nome · $quanti")
-                LinearProgressIndicator({ quanti.toFloat() / conteggi.first().value }, Modifier.fillMaxWidth().height(6.dp), color = Salvia, drawStopIndicator = {})
+                LinearProgressIndicator({ quanti.toFloat() / conteggi.first().value }, Modifier.fillMaxWidth().height(12.dp), color = Salvia, drawStopIndicator = {})
             }
         }
     }
@@ -58,19 +59,19 @@ private fun Numero(quanti: Int, cosa: String) {
 }
 
 @Composable
-private fun Utilizzo(g: Guardaroba, onCapo: (String) -> Unit) {
+private fun ColumnScope.Utilizzo(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
     val usati = remember(g) { usatiDa(g.capi, LocalDate.now(), 30).size }
     val quota by animateFloatAsState(if (g.capi.isEmpty()) 0f else usati.toFloat() / g.capi.size, label = "quota")
     Cartella {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             val fondo = MaterialTheme.colorScheme.outlineVariant
-            Box(Modifier.size(108.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(6.dp)) {
-                    val tratto = Stroke(10.dp.toPx(), cap = StrokeCap.Round)
+                    val tratto = Stroke(16.dp.toPx(), cap = StrokeCap.Round)
                     drawArc(fondo, 0f, 360f, false, style = tratto)
                     drawArc(Salvia, -90f, 360f * quota, false, style = tratto)
                 }
-                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, fontFamily = Cormorant, fontSize = 20.sp, lineHeight = 22.sp)
+                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, fontFamily = Cormorant, fontSize = 24.sp, lineHeight = 26.sp)
             }
             Column {
                 Numero(g.capi.size, "Capi totali")
@@ -79,46 +80,56 @@ private fun Utilizzo(g: Guardaroba, onCapo: (String) -> Unit) {
             }
         }
     }
-    Cartella {
+    Cartella(Modifier.weight(1f)) {
         Text("I più indossati", style = MaterialTheme.typography.titleLarge)
         val primi = piuIndossati(g.capi).take(3)
         if (primi.isEmpty()) Text("Nessun utilizzo registrato.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        primi.forEach { c ->
-            Text(
-                "${c.nome} · " + if (c.indossato.size == 1) "1 volta" else "${c.indossato.size} volte",
-                Modifier.fillMaxWidth().clickable { onCapo(c.id) }.padding(vertical = 6.dp),
-            )
+        else Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            primi.forEach { c ->
+                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Tessera(c, m, Modifier.weight(1f).fillMaxWidth()) { onCapo(c.id) }
+                    Text(if (c.indossato.size == 1) "1 volta" else "${c.indossato.size} volte", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            repeat(3 - primi.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
 
+/** Un numero grande nella sua mattonella. */
 @Composable
-fun Analisi(g: Guardaroba, onCapo: (String) -> Unit) {
+private fun Mattonella(quanti: Int, cosa: String, modifier: Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text("$quanti", fontFamily = Cormorant, fontSize = 64.sp, color = Salvia)
+        Text(cosa, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun Analisi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
     var scheda by rememberSaveable { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Intestazione("Analisi", null)
-        Row(Modifier.fillMaxWidth().clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer).padding(4.dp)) {
-            SCHEDE.forEachIndexed { i, nome ->
-                Box(
-                    Modifier.weight(1f).height(42.dp).clip(CircleShape).background(if (i == scheda) Crema else MaterialTheme.colorScheme.surfaceContainer)
-                        .selectable(i == scheda, role = Role.Tab) { scheda = i },
-                    contentAlignment = Alignment.Center,
-                ) { Text(nome, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (i == scheda) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
+        Unite(SCHEDE, scheda) { scheda = it }
         when (scheda) {
-            0 -> Utilizzo(g, onCapo)
-            1 -> Barre("I tuoi colori", g.capi.map { it.colore })
-            2 -> Barre("Per stagione", g.capi.map { it.stagione })
-            else -> Cartella {
-                Text("In breve", style = MaterialTheme.typography.titleLarge)
-                Text("Mai indossati: ${g.capi.count { it.indossato.isEmpty() }}")
-                Text("In lavatrice: ${g.capi.count { it.inLavatrice }}")
-                Text("Pezzi iconici: ${g.capi.count { it.preferito }}")
-                Text("Look salvati: ${g.look.size}")
+            0 -> Utilizzo(g, m, onCapo)
+            1 -> Barre("I tuoi colori", g.capi.map { it.colore }, Modifier.weight(1f))
+            2 -> Barre("Per stagione", g.capi.map { it.stagione }, Modifier.weight(1f))
+            else -> {
+                listOf(
+                    listOf(g.capi.count { it.indossato.isEmpty() } to "Mai indossati", g.capi.count { it.inLavatrice } to "In lavatrice"),
+                    listOf(g.capi.count { it.preferito } to "Pezzi iconici", g.look.size to "Look salvati"),
+                ).forEach { fila ->
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        fila.forEach { (quanti, cosa) -> Mattonella(quanti, cosa, Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.runtime.CompositionLocalProvider
 import android.animation.ValueAnimator
 import java.time.LocalDate
 import kotlinx.coroutines.delay
@@ -113,14 +115,15 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         ) { s ->
             memoria.SaveableStateProvider(s) {
                 if (s == 0) Home(g, apriZip, salvaBackup)
-                else Column(Modifier.fillMaxSize()) {
-                    Testata(apriZip, salvaBackup)
+                else CompositionLocalProvider(LocalProfilo provides { MenuProfilo(apriZip, salvaBackup) }) {
+                  Column(Modifier.fillMaxSize().statusBarsPadding()) {
                     when (s) {
                         1 -> GuardarobaSchermata(g, m, pagina == null, apri) { pagina = "nuovo" }
                         2 -> LookSchermata(g, m, apri) { pagina = "look" }
-                        3 -> Analisi(g, apri)
+                        3 -> Analisi(g, m, apri)
                         else -> Calendario(g, m, apri) { pagina = "look" }
                     }
+                  }
                 }
             }
         }

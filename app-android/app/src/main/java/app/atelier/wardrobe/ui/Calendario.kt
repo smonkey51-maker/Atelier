@@ -1,5 +1,7 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -37,30 +39,36 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Intestazione("Calendario", null, "Nuovo look", onNuovo)
-        Text(data.format(MESE).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(data.format(MESE).replaceFirstChar(Char::uppercase), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // I giorni come pillole alte: tutta la colonna si tocca, quella scelta è piena.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) { i ->
                 val d = oggi.plusDays(i.toLong())
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(d.format(INIZIALE).uppercase(ITALIANO), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(if (i == scelto) Salvia else Inchiostro)
-                            .selectable(i == scelto, role = Role.Tab) { scelto = i; giro = 0 },
-                        contentAlignment = Alignment.Center,
-                    ) { Text("${d.dayOfMonth}", color = if (i == scelto) Inchiostro else Crema) }
+                val qui = i == scelto
+                Column(
+                    Modifier.weight(1f).clip(CircleShape).background(if (qui) Salvia else MaterialTheme.colorScheme.surfaceContainer)
+                        .selectable(qui, role = Role.Tab) { scelto = i; giro = 0 }.padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(d.format(INIZIALE).uppercase(ITALIANO), fontSize = 12.sp, color = if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${d.dayOfMonth}", fontWeight = FontWeight.SemiBold, color = if (qui) Inchiostro else Crema)
                 }
             }
         }
         Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
         if (idea.isEmpty()) Text("Servono capi puliti: maglie o camicie, pantaloni e scarpe.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else {
-            // Le foto prendono lo spazio che resta, fino alla loro altezza naturale.
-            Row(Modifier.weight(1f, fill = false).heightIn(max = 190.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                idea.forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight()) { onCapo(c.id) } }
-                repeat(3 - idea.size) { Spacer(Modifier.weight(1f)) }
+            // Il look del giorno occupa tutto quello che resta: un capo grande, gli altri impilati accanto.
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tessera(idea.first(), m, Modifier.weight(1.2f).fillMaxHeight()) { onCapo(idea.first().id) }
+                if (idea.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    idea.drop(1).forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxWidth()) { onCapo(c.id) } }
+                }
             }
-            if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.fillMaxWidth().height(48.dp)) { Text("Indosso questo") }
-            OutlinedButton({ giro++ }, Modifier.fillMaxWidth().height(48.dp)) { Text("Cambia look") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp)) { Text("Indosso questo", maxLines = 1) }
+                OutlinedButton({ giro++ }, Modifier.weight(1f).height(56.dp)) { Text("Cambia look", maxLines = 1) }
+            }
         }
     }
 }

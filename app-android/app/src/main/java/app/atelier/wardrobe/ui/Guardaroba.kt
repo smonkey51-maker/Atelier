@@ -1,5 +1,10 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,16 +53,17 @@ private val STATI = listOf("Disponibili", "In lavatrice", "Pezzi iconici", "Tutt
 @Composable
 fun Intestazione(titolo: String, quanti: Int?, descrizione: String = "", onPiu: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(titolo, style = MaterialTheme.typography.displaySmall)
+        Text(titolo, style = MaterialTheme.typography.displaySmall, maxLines = 1)
         if (quanti != null) Text("$quanti", Modifier.padding(start = 8.dp, top = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.weight(1f))
-        if (onPiu != null) FilledIconButton(onPiu, Modifier.size(46.dp), shape = RoundedCornerShape(14.dp)) { Icon(painterResource(R.drawable.ic_piu), descrizione) }
+        LocalProfilo.current()
+        if (onPiu != null) FilledIconButton(onPiu, Modifier.padding(start = 4.dp).size(52.dp), shape = CircleShape) { Icon(painterResource(R.drawable.ic_piu), descrizione) }
     }
 }
 
 @Composable
 private fun Casella(reparto: Reparto, scelta: Boolean, modifier: Modifier, onCambia: () -> Unit) {
-    val forma = RoundedCornerShape(14.dp)
+    val forma = if (scelta) CircleShape else RoundedCornerShape(20.dp)
     Box(
         modifier.height(56.dp).clip(forma).background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(2.dp, if (scelta) Salvia else Color.Transparent, forma)
@@ -111,23 +117,14 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
     ) {
         Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo)
         OutlinedTextField(
-            cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
-            placeholder = { Text("Cerca un capo, colore, materiale…") },
+            cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
+            placeholder = { Text("Cerca un capo, colore, materiale…", maxLines = 1) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
         )
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             REPARTI.forEach { r -> Casella(r, reparto == r.categoria, Modifier.width(104.dp)) { reparto = if (reparto == r.categoria) null else r.categoria } }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            STATI.forEach { s ->
-                Text(
-                    if (s == stato) "✓ $s" else s,
-                    Modifier.clip(RoundedCornerShape(8.dp)).clickable { stato = s }.padding(vertical = 14.dp, horizontal = 2.dp),
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (s == stato) Crema else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        Unite(listOf("Disponibili", "Lavatrice", "Iconici", "Tutti"), STATI.indexOf(stato)) { stato = STATI[it] }
         if (visibili.isEmpty()) Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val righe = if (maxHeight >= 340.dp) 2 else 1
@@ -146,11 +143,30 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
     }
 }
 
+/** Tasti uniti di Android 17: quello scelto diventa una pillola, gli altri restano squadrati. */
+@Composable
+fun Unite(voci: List<String>, scelta: Int, onScegli: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        voci.forEachIndexed { i, voce ->
+            val qui = i == scelta
+            val dentro by animateDpAsState(if (qui) 24.dp else 6.dp, spring(dampingRatio = 0.6f), label = "angoli")
+            val inizio = if (i == 0) 24.dp else dentro
+            val fine = if (i == voci.lastIndex) 24.dp else dentro
+            Box(
+                Modifier.weight(if (qui) 1.3f else 1f).height(48.dp).clip(RoundedCornerShape(inizio, fine, fine, inizio))
+                    .background(if (qui) Salvia else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .selectable(qui, role = Role.Tab) { onScegli(i) },
+                contentAlignment = Alignment.Center,
+            ) { Text(voce, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (qui) Inchiostro else Crema, maxLines = 1) }
+        }
+    }
+}
+
 /** Come il riquadro, ma alto quanto lo spazio che ha: la foto prende quello che resta sopra il nome. */
 @Composable
 fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
-        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(14.dp)))
+    Column(modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
+        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)))
         Text(
             capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -160,8 +176,8 @@ fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: ()
 
 @Composable
 fun Riquadro(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
-        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(14.dp)))
+    Column(modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
+        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(24.dp)))
         Text(
             capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 15.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,

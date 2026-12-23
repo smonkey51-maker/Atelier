@@ -1,5 +1,8 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -34,6 +37,10 @@ fun Tema(contenuto: @Composable () -> Unit) {
     fun serif(s: androidx.compose.ui.text.TextStyle) = s.copy(fontFamily = Cormorant, fontWeight = FontWeight.Medium)
     MaterialTheme(
         colorScheme = Colori,
+        shapes = Shapes(
+            extraSmall = RoundedCornerShape(14.dp), small = RoundedCornerShape(16.dp), medium = RoundedCornerShape(24.dp),
+            large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(32.dp),
+        ),
         typography = base.copy(
             displayLarge = serif(base.displayLarge), displaySmall = serif(base.displaySmall).copy(fontSize = base.displaySmall.fontSize * 1.15f),
             headlineMedium = serif(base.headlineMedium), titleLarge = serif(base.titleLarge).copy(fontSize = base.titleLarge.fontSize * 1.15f),
