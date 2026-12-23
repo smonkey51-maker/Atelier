@@ -92,7 +92,7 @@ fun Barra(voci: List<Voce>, scelta: Int, modifier: Modifier = Modifier, onScegli
     val tocco = LocalHapticFeedback.current
     Row(
         modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(CircleShape).background(Inchiostro.copy(alpha = 0.96f)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f)).border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
             .padding(7.dp).selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

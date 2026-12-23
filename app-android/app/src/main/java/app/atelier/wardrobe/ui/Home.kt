@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -26,20 +27,11 @@ val SottoBarra = 96.dp
 
 private const val SITO_ESPORTA = "https://atelier-personal-wardrobe.vercel.app/esporta.html"
 
-/** Testata delle sezioni: il nome spaziato e il menu del profilo. */
-@Composable
-fun Testata(onImporta: () -> Unit, onSalva: () -> Unit) {
-    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("ATELIER.", Modifier.weight(1f), fontFamily = Cormorant, fontSize = 20.sp, letterSpacing = 6.sp)
-            MenuProfilo(onImporta, onSalva)
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    }
-}
+/** Il menu del profilo sta accanto al titolo di ogni sezione. */
+val LocalProfilo = staticCompositionLocalOf<@Composable () -> Unit> { {} }
 
 @Composable
-private fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
+fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     val browser = LocalUriHandler.current
     Box {

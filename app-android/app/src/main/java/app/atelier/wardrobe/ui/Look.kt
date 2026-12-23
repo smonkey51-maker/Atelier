@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,7 +26,7 @@ import app.atelier.wardrobe.dati.Look
 private fun Mosaico(capi: List<Capo>, m: Modellino, modifier: Modifier, onCapo: (String) -> Unit) {
     @Composable
     fun Pezzo(c: Capo, modifier: Modifier) =
-        Foto(c, m.archivio.foto(c.id), modifier.clip(RoundedCornerShape(14.dp)).clickable { onCapo(c.id) })
+        Foto(c, m.archivio.foto(c.id), modifier.clip(RoundedCornerShape(24.dp)).clickable { onCapo(c.id) })
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Pezzo(capi.first(), Modifier.weight(1f).fillMaxHeight())
         if (capi.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,7 +39,7 @@ private fun Mosaico(capi: List<Capo>, m: Modellino, modifier: Modifier, onCapo: 
 private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box {
                     IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro") }
@@ -53,8 +54,8 @@ private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (Stri
         Text(look.nome, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         Text(if (capi.size == 1) "1 capo" else "${capi.size} capi", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ m.indosso(capi.map { it.id }) }, Modifier.weight(1f).height(48.dp), enabled = capi.isNotEmpty()) { Text("Indossa") }
-            OutlinedButton({ m.duplicaLook(look.id) }, Modifier.weight(1f).height(48.dp)) { Text("Duplica") }
+            Button({ m.indosso(capi.map { it.id }) }, Modifier.weight(1f).height(56.dp), enabled = capi.isNotEmpty()) { Text("Indossa") }
+            OutlinedButton({ m.duplicaLook(look.id) }, Modifier.weight(1f).height(56.dp)) { Text("Duplica") }
         }
     }
 }
@@ -68,7 +69,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Intestazione("Look", g.look.size, "Nuovo look", onNuovo)
             OutlinedTextField(
-                cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp),
+                cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
                 placeholder = { Text("Cerca look…") }, leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
             )
             if (visibili.isEmpty()) Text("Nessun look: creane uno con il più.", color = MaterialTheme.colorScheme.onSurfaceVariant)
