@@ -33,6 +33,18 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // Pacchetto per il Play Store, firmato a parte con la chiave di caricamento.
+        play {
+            initWith release
+            signingConfig null
+            matchingFallbacks = ['release']
+        }
+    }
+
+    // L'aggiornamento dall'app c'è solo nell'APK diretto: il Play Store non lo permette.
+    sourceSets {
+        debug { java.srcDir 'src/apk/java' }
+        release { java.srcDir 'src/apk/java' }
     }
 
     // Controllo statico: risorse inutilizzate e problemi gravi fanno fallire la verifica.

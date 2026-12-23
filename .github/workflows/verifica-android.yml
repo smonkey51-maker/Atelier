@@ -17,7 +17,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Compila e controlla
         working-directory: android-app
-        run: ./gradlew lintDebug assembleRelease --no-daemon --stacktrace
+        run: ./gradlew lintDebug assembleRelease bundlePlay --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacchetto-play
+          path: android-app/app/build/outputs/bundle/play/*.aab
       - name: Rapporto del controllo statico
         if: failure()
         run: cat android-app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
