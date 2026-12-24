@@ -1,5 +1,22 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.atelier.wardrobe.Modellino
+import app.atelier.wardrobe.dati.Luogo
+import app.atelier.wardrobe.dati.Occasione
+import app.atelier.wardrobe.LookWidgetReceiver
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,12 +51,18 @@ val LocalProfilo = staticCompositionLocalOf<@Composable () -> Unit> { {} }
 fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     val browser = LocalUriHandler.current
+    val contesto = LocalContext.current
     Box {
         IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_profilo), "Profilo", tint = Crema) }
         DropdownMenu(aperto, { aperto = false }) {
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
             DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
             DropdownMenuItem({ Text("Scarica i capi dal sito") }, { aperto = false; browser.openUri(SITO_ESPORTA) })
+            val widget = remember { AppWidgetManager.getInstance(contesto) }
+            if (widget.isRequestPinAppWidgetSupported) DropdownMenuItem({ Text("Aggiungi il widget") }, {
+                aperto = false
+                widget.requestPinAppWidget(ComponentName(contesto, LookWidgetReceiver::class.java), null, null)
+            })
         }
     }
 }
@@ -49,40 +72,118 @@ private fun Filetto() {
     Box(Modifier.width(56.dp).height(1.dp).background(Color.White.copy(alpha = 0.7f)))
 }
 
-/** La copertina: la campagna a tutto schermo, e il titolo. */
+/** Dove sei: solo il nome della città, scritto a mano. */
 @Composable
-fun Home(g: Guardaroba, onImporta: () -> Unit, onSalva: () -> Unit) {
+private fun SceltaCitta(m: Modellino, attuale: Luogo?, onChiudi: () -> Unit) {
+    var nome by rememberSaveable { mutableStateOf("") }
+    var trovati by remember { mutableStateOf<List<Luogo>>(emptyList()) }
+    var esito by remember { mutableStateOf("") }
+    LaunchedEffect(nome) {
+        trovati = emptyList()
+        esito = ""
+        if (nome.trim().length < 2) return@LaunchedEffect
+        delay(400)
+        val risposta = m.cercaLuoghi(nome)
+        trovati = risposta.orEmpty()
+        esito = when { risposta == null -> "Non riesco a cercare: controlla la rete."; risposta.isEmpty() -> "Nessuna città con questo nome."; else -> "" }
+    }
+    AlertDialog(
+        onDismissRequest = onChiudi,
+        title = { Text("La tua città") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Serve per proporti capi adatti al tempo che fa.")
+                Campo(nome, "Città") { nome = it }
+                if (esito.isNotEmpty()) Text(esito, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                trovati.forEach { l ->
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { m.scegliLuogo(l); onChiudi() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(l.nome, fontWeight = FontWeight.SemiBold)
+                        if (l.dettaglio.isNotEmpty()) Text(l.dettaglio, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onChiudi) { Text("Chiudi") } },
+        dismissButton = { if (attuale != null) TextButton({ m.scegliLuogo(null); onChiudi() }) { Text("Togli ${attuale.nome}") } },
+    )
+}
+
+/** La copertina: la campagna a tutto schermo, il titolo e, se ci sono capi, i look di oggi. */
+@Composable
+fun Home(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () -> Unit, onSalva: () -> Unit) {
+    val vuoto = g.capi.isEmpty()
     Box(Modifier.fillMaxSize()) {
         Image(painterResource(R.drawable.campagna), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC10100E), 1f to Inchiostro),
+                if (vuoto) Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC10100E), 1f to Inchiostro)
+                else Brush.verticalGradient(0f to Color(0x66000000), 0.12f to Color.Transparent, 0.2f to Color(0x3310100E), 0.42f to Color(0xD910100E), 0.7f to Inchiostro),
             ),
         )
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 24.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Filetto()
-                Text("ATELIER", Modifier.padding(start = 16.dp, end = 6.dp), fontFamily = Cormorant, fontSize = 30.sp, letterSpacing = 10.sp, color = Color.White, maxLines = 1)
-                Filetto()
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = SottoBarra)) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Filetto()
+                    Text("ATELIER", Modifier.padding(start = 16.dp, end = 6.dp), fontFamily = Cormorant, fontSize = 30.sp, letterSpacing = 10.sp, color = Color.White, maxLines = 1)
+                    Filetto()
+                }
+                MenuProfilo(onImporta, onSalva)
             }
-            MenuProfilo(onImporta, onSalva)
+            if (vuoto) Invito(onImporta) else Oggi(g, m, onCapo)
         }
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = SottoBarra),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text("IL TUO", fontSize = 13.sp, letterSpacing = 6.sp, color = Crema.copy(alpha = 0.85f))
-            Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
-            Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 20.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = Crema)
-            // Il guardaroba si apre dalla barra in basso: qui resta solo l'invito a importare, quando è vuoto.
-            if (g.capi.isEmpty()) {
-                Box(Modifier.padding(vertical = 4.dp).width(48.dp).height(2.dp).background(Oro))
-                Button(
-                    onImporta,
-                    Modifier.fillMaxWidth().height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
-                ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
+    }
+}
+
+@Composable
+private fun ColumnScope.Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
+    val oggi = LocalDate.now()
+    val luogo by m.luogo.collectAsStateWithLifecycle()
+    val previsioni by m.previsioni.collectAsStateWithLifecycle()
+    val occasione by m.occasione.collectAsStateWithLifecycle()
+    val tempo = previsioni?.del(oggi)
+    var citta by rememberSaveable { mutableStateOf(false) }
+    if (citta) SceltaCitta(m, luogo) { citta = false }
+    BoxWithConstraints(Modifier.weight(1f)) {
+        // La foto si vede sopra il look solo dove lo schermo è alto abbastanza.
+        val aria = ((maxHeight - 480.dp) * 0.6f).coerceIn(0.dp, 150.dp)
+        Column(Modifier.fillMaxSize().padding(top = aria), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Oggi", Modifier.weight(1f), style = MaterialTheme.typography.displaySmall, color = Crema, maxLines = 1)
+                TextButton({ citta = true }) {
+                    Icon(painterResource(R.drawable.ic_meteo), null, Modifier.size(20.dp), tint = Crema)
+                    Text(
+                        when { luogo == null -> "Aggiungi la città"; tempo == null -> luogo!!.nome; else -> "${tempo.min}–${tempo.max}° · ${tempo.cielo}" },
+                        Modifier.padding(start = 8.dp), color = Crema, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Occasione.entries.forEach { o ->
+                    val qui = occasione == o
+                    Box(
+                        Modifier.weight(1f).height(48.dp).clip(if (qui) CircleShape else RoundedCornerShape(16.dp)).background(if (qui) Salvia else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
+                            .toggleable(qui, role = Role.Checkbox) { m.scegliOccasione(if (qui) null else o) }.padding(horizontal = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { TestoTasto(o.nome, if (qui) Inchiostro else Crema) }
+                }
+            }
+            ProposteDelGiorno(g, m, oggi, occasione, tempo, onCapo)
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.Invito(onImporta: () -> Unit) {
+    Spacer(Modifier.weight(1f))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("IL TUO", fontSize = 13.sp, letterSpacing = 6.sp, color = Crema.copy(alpha = 0.85f))
+        Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
+        Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 20.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = Crema)
+        Box(Modifier.padding(vertical = 4.dp).width(48.dp).height(2.dp).background(Oro))
+        Button(
+            onImporta,
+            Modifier.fillMaxWidth().height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
+        ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
     }
 }

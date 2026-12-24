@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -128,6 +129,8 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo)
+        val foto by m.daRitagliare.collectAsStateWithLifecycle()
+        if (foto > 0) Text(if (foto == 1) "Tolgo lo sfondo da una foto…" else "Tolgo lo sfondo da $foto foto…", fontSize = 12.sp, color = Salvia, maxLines = 1)
         OutlinedTextField(
             cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
             placeholder = { Text("Cerca nel guardaroba…", maxLines = 1) },
@@ -193,7 +196,18 @@ fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, tenue:
 @Composable
 fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
     Box(modifier.clip(RoundedCornerShape(24.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
-        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxSize())
+        val file = m.archivio.daMostrare(capo)
+        if (file.extension == "webp") {
+            Column(Modifier.fillMaxSize().background(Carta).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Foto(capo, file, Modifier.weight(1f).fillMaxWidth())
+                Text(
+                    capo.nome, Modifier.padding(top = 6.dp, bottom = 2.dp).clearAndSetSemantics { }, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold,
+                    color = Inchiostro, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            return@Box
+        }
+        Foto(capo, file, Modifier.fillMaxSize())
         Text(
             capo.nome,
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().clearAndSetSemantics { }

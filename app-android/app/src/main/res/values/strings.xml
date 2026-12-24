@@ -2,4 +2,6 @@
     <string name="sc_nuovo">Nuovo capo</string>
     <string name="sc_look">Look</string>
     <string name="sc_oggi">Cosa metto oggi</string>
+    <string name="widget_nome">Look di oggi</string>
+    <string name="widget_descrizione">Il look che Atelier propone per oggi, con i tuoi capi</string>
 </resources>

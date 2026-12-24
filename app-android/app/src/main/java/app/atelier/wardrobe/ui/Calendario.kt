@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.atelier.wardrobe.Modellino
 import app.atelier.wardrobe.dati.Guardaroba
-import app.atelier.wardrobe.dati.ideaDelGiorno
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -31,23 +31,24 @@ private val INIZIALE = DateTimeFormatter.ofPattern("EEEEE", ITALIANO)
 fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: () -> Unit) {
     val oggi = LocalDate.now()
     var scelto by rememberSaveable { mutableIntStateOf(0) }
-    var giro by rememberSaveable { mutableIntStateOf(0) }
+    val previsioni by m.previsioni.collectAsStateWithLifecycle()
+    val occasione by m.occasione.collectAsStateWithLifecycle()
     val data = oggi.plusDays(scelto.toLong())
-    val idea = remember(g, scelto, giro) { ideaDelGiorno(g.capi, scelto + giro) }
+    val tempo = previsioni?.del(data)
     Column(
-        Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
+        Modifier.fillMaxSize().navigationBarsPadding().padding(top = 12.dp, bottom = SottoBarra),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Intestazione("Calendario", null, "Nuovo look", onNuovo)
-        Text(data.format(MESE).replaceFirstChar(Char::uppercase), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.padding(horizontal = 16.dp)) { Intestazione("Calendario", null, "Nuovo look", onNuovo) }
+        Text(data.format(MESE).replaceFirstChar(Char::uppercase), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         // I giorni come pillole alte: tutta la colonna si tocca, quella scelta è piena.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) { i ->
                 val d = oggi.plusDays(i.toLong())
                 val qui = i == scelto
                 Column(
                     Modifier.weight(1f).clip(CircleShape).background(if (qui) Salvia else MaterialTheme.colorScheme.surfaceContainer)
-                        .selectable(qui, role = Role.Tab) { scelto = i; giro = 0 }.padding(vertical = 10.dp),
+                        .selectable(qui, role = Role.Tab) { scelto = i }.padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(d.format(INIZIALE).uppercase(ITALIANO), fontSize = 12.sp, color = if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -55,20 +56,8 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
                 }
             }
         }
-        Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
-        if (idea.isEmpty()) Text("Servono capi puliti: maglie o camicie, pantaloni e scarpe.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else {
-            // Il look del giorno occupa tutto quello che resta: un capo grande, gli altri impilati accanto.
-            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tessera(idea.first(), m, Modifier.weight(1.2f).fillMaxHeight()) { onCapo(idea.first().id) }
-                if (idea.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    idea.drop(1).forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxWidth()) { onCapo(c.id) } }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Indosso questo") }
-                OutlinedButton({ giro++ }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Cambia look") }
-            }
-        }
+        Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
+        if (tempo != null) Text("${tempo.min}–${tempo.max}° · ${tempo.cielo}" + if (tempo.pioggia > 0) " · pioggia ${tempo.pioggia}%" else "", Modifier.padding(horizontal = 16.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ProposteDelGiorno(g, m, data, if (scelto == 0) occasione else null, tempo, onCapo)
     }
 }

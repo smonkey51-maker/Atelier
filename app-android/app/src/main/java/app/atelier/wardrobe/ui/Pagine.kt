@@ -2,16 +2,12 @@ package app.atelier.wardrobe.ui
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -27,9 +23,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +39,7 @@ import app.atelier.wardrobe.Modellino
 import app.atelier.wardrobe.R
 import app.atelier.wardrobe.dati.*
 
-private val Fondo @Composable get() = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()
+val Fondo @Composable get() = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()
 private val LEGGIBILE = DateTimeFormatter.ofPattern("d MMMM", Locale.ITALY)
 
 private fun quandoIndossato(volte: List<String>): String {
@@ -77,6 +70,8 @@ fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
             Box {
                 IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro") }
                 DropdownMenu(menu, { menu = false }) {
+                    val senzaSfondo = m.archivio.daMostrare(capo).extension == "webp"
+                    if (m.archivio.foto(capo.id).exists()) DropdownMenuItem({ Text(if (senzaSfondo) "Usa la foto originale" else "Togli lo sfondo") }, { menu = false; m.usaOriginale(capo.id, senzaSfondo) })
                     DropdownMenuItem({ Text("Elimina il capo", color = MaterialTheme.colorScheme.error) }, { menu = false; conferma = true })
                 }
             }
@@ -84,7 +79,9 @@ fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
         BoxWithConstraints(Modifier.weight(1f)) {
             val altezzaFoto = (maxHeight * 0.58f).coerceAtLeast(200.dp)
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().height(altezzaFoto).clip(RoundedCornerShape(32.dp)), lato = 900)
+                val file = m.archivio.daMostrare(capo)
+                val piano = if (file.extension == "webp") Modifier.background(Carta).padding(20.dp) else Modifier
+                Foto(capo, file, Modifier.fillMaxWidth().height(altezzaFoto).clip(RoundedCornerShape(32.dp)).then(piano), lato = 900)
                 listOf(
                     "Categoria" to capo.categoria, "Colore" to capo.colore, "Materiale" to capo.materiale, "Vestibilità" to capo.vestibilita,
                     "Stagione" to capo.stagione, "Occasioni" to capo.occasioni,
@@ -129,7 +126,7 @@ private fun anteprima(foto: Uri?): ImageBitmap? {
 }
 
 @Composable
-private fun Campo(valore: String, nome: String, modifier: Modifier = Modifier, onCambia: (String) -> Unit) {
+fun Campo(valore: String, nome: String, modifier: Modifier = Modifier, onCambia: (String) -> Unit) {
     OutlinedTextField(valore, onCambia, modifier.fillMaxWidth(), label = { Text(nome, maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true, shape = RoundedCornerShape(20.dp))
 }
 
@@ -158,6 +155,7 @@ fun NuovoCapo(m: Modellino, onChiudi: () -> Unit) {
                         Text("Scegli una foto", fontWeight = FontWeight.SemiBold)
                     }
                 }
+                if (immagine != null) Text("Dopo il salvataggio tolgo lo sfondo. L'originale resta.", Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Campo(tipo, "Tipo, per esempio Camicia bianca", Modifier.padding(horizontal = 16.dp)) { tipo = it }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
                     items(CATEGORIE) { c -> FilterChip(categoria == c, { categoria = c }, { Text(c) }, shape = if (categoria == c) CircleShape else RoundedCornerShape(12.dp)) }
@@ -169,40 +167,5 @@ fun NuovoCapo(m: Modellino, onChiudi: () -> Unit) {
             }
         }
         Button({ m.aggiungi(tipo, categoria, colore, stagione, foto); onChiudi() }, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp), enabled = tipo.isNotBlank()) { TestoTasto("Salva il capo") }
-    }
-}
-
-@Composable
-fun NuovoLook(g: Guardaroba, m: Modellino, onChiudi: () -> Unit) {
-    var nome by rememberSaveable { mutableStateOf("") }
-    var scelti by rememberSaveable { mutableStateOf(listOf<String>()) }
-    Column(Fondo.imePadding().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TestataPagina("Nuovo look", onChiudi)
-        Campo(nome, "Nome del look") { nome = it }
-        LazyVerticalGrid(
-            GridCells.Fixed(3), Modifier.weight(1f).clip(RoundedCornerShape(24.dp)),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(g.capi, key = { it.id }) { c ->
-                val posto = scelti.indexOf(c.id)
-                val scelto = posto >= 0
-                // Si tocca la foto: il bordo e il numero dicono quali capi ci sono e in che ordine.
-                Box(
-                    Modifier.aspectRatio(0.78f).semantics { contentDescription = c.nome }
-                        .toggleable(scelto, role = Role.Checkbox) { scelti = if (scelto) scelti - c.id else scelti + c.id },
-                ) {
-                    Tessera(c, m, Modifier.fillMaxSize(), null)
-                    if (scelto) {
-                        Box(Modifier.matchParentSize().border(3.dp, Salvia, RoundedCornerShape(24.dp)))
-                        Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(28.dp).clip(CircleShape).background(Salvia), contentAlignment = Alignment.Center) {
-                            Text("${posto + 1}", color = Inchiostro, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-        }
-        Button({ m.creaLook(nome, scelti); onChiudi() }, Modifier.fillMaxWidth().height(56.dp), enabled = nome.isNotBlank() && scelti.isNotEmpty()) {
-            TestoTasto(when { scelti.isEmpty() -> "Scegli i capi"; nome.isBlank() -> "Dai un nome al look"; else -> "Salva il look" })
-        }
     }
 }

@@ -81,12 +81,14 @@ fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400)
             BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = passo })?.asImageBitmap()
         }?.also { miniature.put(chiave, it) }
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+    // Senza sfondo il capo si vede intero; una foto normale riempie il riquadro.
+    val ritagliata = file.extension == "webp"
+    Box(modifier.then(if (ritagliata) Modifier else Modifier.background(MaterialTheme.colorScheme.surfaceVariant)), contentAlignment = Alignment.Center) {
         val pronta = immagine
         if (pronta != null) {
             val velo = remember(chiave) { Animatable(if (giaPronta) 1f else 0f) }
             LaunchedEffect(chiave) { velo.animateTo(1f, tween(180)) }
-            Image(pronta, capo.nome, Modifier.matchParentSize().graphicsLayer { alpha = velo.value }, contentScale = ContentScale.Crop)
+            Image(pronta, capo.nome, Modifier.matchParentSize().graphicsLayer { alpha = velo.value }, contentScale = if (ritagliata) ContentScale.Fit else ContentScale.Crop)
         } else if (!file.exists()) Text(capo.nome, Modifier.padding(8.dp), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
     }
 }

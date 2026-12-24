@@ -18,8 +18,12 @@ import app.atelier.wardrobe.R
 val Cormorant = FontFamily(Font(R.font.cormorant_500, FontWeight.Medium), Font(R.font.cormorant_600, FontWeight.SemiBold))
 
 val Crema = Color(0xFFF2EFE8)
+/** Il piano chiaro su cui si posano i capi senza sfondo. */
+val Carta = Color(0xFFEDE8DD)
 val Salvia = Color(0xFFB7C3A8)
 val Oro = Color(0xFFC5A066)
+/** L'oro per i segni sulla carta chiara, dove quello normale si vede poco. */
+val OroScuro = Color(0xFF8F6A2C)
 val Inchiostro = Color(0xFF1A1A18)
 
 // I colori del sito: fondo antracite caldo, testi crema, comandi in salvia.

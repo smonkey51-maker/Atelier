@@ -32,9 +32,9 @@ class RegoleTest {
         assertEquals("nuovo", unisci(nuovo, vecchio).capi.single().tipo)
     }
 
-    @Test fun lIdeaSaltaICapiInLavatrice() {
-        val capi = listOf(Capo("a", "Maglieria", stato = "lavatrice"), Capo("b", "Maglieria"), Capo("c", "Scarpe"))
-        assertEquals(listOf("b", "c"), ideaDelGiorno(capi, 0).map { it.id })
+    @Test fun importareNonFaTornareGliScarti() {
+        val ora = Guardaroba(listOf(Capo("a")), scartati = listOf(setOf("a", "b")))
+        assertEquals(ora.scartati, unisci(ora, Guardaroba(listOf(Capo("c")))).scartati)
     }
 
     @Test fun contaSoloICapiUsatiDiRecente() {

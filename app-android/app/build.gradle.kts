@@ -59,5 +59,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.android)
+    implementation(libs.core.ktx)
+    implementation(libs.glance.appwidget)
+    implementation(libs.mlkit.scontorno)
+    implementation(libs.play.services.base)
     testImplementation(libs.junit)
 }

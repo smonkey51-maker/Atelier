@@ -22,35 +22,24 @@ import app.atelier.wardrobe.dati.Capo
 import app.atelier.wardrobe.dati.Guardaroba
 import app.atelier.wardrobe.dati.Look
 
-/** Il mosaico del sito: il primo capo a sinistra, gli altri due impilati a destra. */
 @Composable
-private fun Mosaico(capi: List<Capo>, m: Modellino, modifier: Modifier, onCapo: (String) -> Unit) {
-    @Composable
-    fun Pezzo(c: Capo, modifier: Modifier) =
-        Foto(c, m.archivio.foto(c.id), modifier.clip(RoundedCornerShape(24.dp)).clickable { onCapo(c.id) })
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pezzo(capi.first(), Modifier.weight(1f).fillMaxHeight())
-        if (capi.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            capi.drop(1).take(2).forEach { Pezzo(it, Modifier.weight(1f).fillMaxWidth()) }
-        }
-    }
-}
-
-@Composable
-private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit) {
+private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (String) -> Unit, onModifica: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(10.dp)) {
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(32.dp)).background(Carta).padding(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Box {
-                    IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro") }
-                    DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text("Rimuovi il look") }, { menu = false; m.eliminaLook(look.id) }) }
+                    IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro", tint = Inchiostro) }
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem({ Text("Duplica") }, { menu = false; m.duplicaLook(look.id) })
+                        DropdownMenuItem({ Text("Rimuovi il look") }, { menu = false; m.eliminaLook(look.id) })
+                    }
                 }
                 IconToggleButton(look.preferito, { m.preferitoLook(look.id) }) {
-                    Icon(painterResource(R.drawable.ic_cuore), "Preferito", tint = if (look.preferito) Oro else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.ic_cuore), "Preferito", tint = if (look.preferito) OroScuro else Inchiostro)
                 }
             }
-            if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp)) else Mosaico(capi, m, Modifier.fillMaxWidth().weight(1f), onCapo)
+            if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp), color = Inchiostro) else Composizione(capi, m, Modifier.fillMaxWidth().weight(1f), look.posizioni, onCapo)
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(look.nome, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -58,13 +47,13 @@ private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (Stri
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ m.indosso(capi.map { it.id }) }, Modifier.weight(1f).height(56.dp), enabled = capi.isNotEmpty()) { TestoTasto("Indossa") }
-            OutlinedButton({ m.duplicaLook(look.id) }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Duplica") }
+            OutlinedButton(onModifica, Modifier.weight(1f).height(56.dp)) { TestoTasto("Modifica") }
         }
     }
 }
 
 @Composable
-fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: () -> Unit) {
+fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: () -> Unit, onModifica: (String) -> Unit) {
     var cerca by rememberSaveable { mutableStateOf("") }
     val perId = remember(g) { g.capi.associateBy { it.id } }
     val visibili = remember(g, cerca) { g.look.filter { it.nome.contains(cerca.trim(), ignoreCase = true) } }
@@ -79,7 +68,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
         }
         val pagine = rememberPagerState { visibili.size }
         HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = if (visibili.size > 1) 56.dp else 16.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
-            visibili.getOrNull(i)?.let { look -> SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) }
+            visibili.getOrNull(i)?.let { look -> SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) { onModifica(look.id) } }
         }
     }
 }

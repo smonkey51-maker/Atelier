@@ -30,17 +30,10 @@ fun riconosci(percorso: String): FileDrive? {
 }
 
 /** Unisce quanto importato: a parità di identificativo vince la modifica più recente. */
-fun unisci(ora: Guardaroba, nuovi: Guardaroba): Guardaroba = Guardaroba(
+fun unisci(ora: Guardaroba, nuovi: Guardaroba): Guardaroba = ora.copy(
     (ora.capi + nuovi.capi).groupBy { it.id }.map { (_, v) -> v.maxBy { it.updatedAt } }.sortedBy { it.createdAt },
     (ora.look + nuovi.look).groupBy { it.id }.map { (_, v) -> v.maxBy { it.updatedAt } }.sortedBy { it.createdAt },
 )
-
-/** Idea del giorno: un capo pulito per ruolo, preferendo chi riposa da più tempo. [giro] ne propone un altro. */
-fun ideaDelGiorno(capi: List<Capo>, giro: Int): List<Capo> =
-    listOf(listOf("Maglieria", "Camicie e T-shirt"), listOf("Pantaloni e jeans"), listOf("Scarpe")).mapNotNull { ruolo ->
-        val adatti = capi.filter { it.categoria in ruolo && !it.inLavatrice }.sortedBy { it.indossato.lastOrNull().orEmpty() }
-        if (adatti.isEmpty()) null else adatti[Math.floorMod(giro, adatti.size)]
-    }
 
 fun piuIndossati(capi: List<Capo>, quanti: Int = 5): List<Capo> =
     capi.filter { it.indossato.isNotEmpty() }.sortedByDescending { it.indossato.size }.take(quanti)

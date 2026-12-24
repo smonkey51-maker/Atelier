@@ -14,6 +14,11 @@ class Archivio(private val contesto: Context) {
 
     fun foto(id: String) = File(cartellaFoto, "${File(id).name}.jpg")
 
+    /** Il capo senza sfondo, accanto alla foto originale che resta sempre. */
+    fun ritaglio(id: String) = File(cartellaFoto, "${File(id).name}-ritaglio.webp")
+
+    fun daMostrare(capo: Capo): File = ritaglio(capo.id).takeIf { !capo.fotoOriginale && it.exists() } ?: foto(capo.id)
+
     fun leggi(): Guardaroba =
         if (dati.exists()) FormatoJson.decodeFromString(dati.readText()) else Guardaroba()
 
@@ -35,7 +40,7 @@ class Archivio(private val contesto: Context) {
     }
 
     fun tieniSoloFoto(ids: List<String>) {
-        val servono = ids.map { foto(it).name }.toSet()
+        val servono = ids.flatMap { listOf(foto(it).name, ritaglio(it).name) }.toSet()
         cartellaFoto.listFiles()?.filter { it.name !in servono }?.forEach { it.delete() }
     }
 

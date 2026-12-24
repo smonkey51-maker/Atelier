@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.atelier.wardrobe.Modellino
@@ -70,7 +71,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
     var sezione by rememberSaveable { mutableIntStateOf(0) }
     var ultima by rememberSaveable { mutableIntStateOf(1) }
     if (sezione in 1..3) ultima = sezione
-    // Pagina aperta sopra le sezioni: "capo:<id>", "nuovo", "look" o nessuna.
+    // Pagina aperta sopra le sezioni: "capo:<id>", "nuovo", "look" (Studio), "look:<id>" o nessuna.
     var pagina by rememberSaveable { mutableStateOf<String?>(null) }
     var gesto by remember { mutableFloatStateOf(0f) }
     val memoria = rememberSaveableStateHolder()
@@ -84,9 +85,14 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         when (scorciatoia) {
             "nuovo" -> { sezione = 1; pagina = "nuovo" }
             "look" -> { sezione = 2; pagina = null }
-            "oggi" -> { sezione = 4; pagina = null }
+            "oggi" -> { sezione = 0; pagina = null }
         }
         if (scorciatoia != null) consumata()
+    }
+    // Tornando nell'app il giorno o il tempo possono essere cambiati.
+    LifecycleResumeEffect(Unit) {
+        m.aggiornaMeteo()
+        onPauseOrDispose { }
     }
     val animato = ValueAnimator.areAnimatorsEnabled()
     val moto = if (animato) tween<IntOffset>(240, easing = FastOutSlowInEasing) else snap()
@@ -118,7 +124,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
             label = "sezione",
         ) { s ->
             memoria.SaveableStateProvider(s) {
-                if (s == 0) Home(g, apriZip, salvaBackup)
+                if (s == 0) Home(g, m, apri, apriZip, salvaBackup)
                 else CompositionLocalProvider(
                     LocalProfilo provides { MenuProfilo(apriZip, salvaBackup) },
                     LocalSezioni provides if (s in 1..3) {
@@ -128,7 +134,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
                   Column(Modifier.fillMaxSize().statusBarsPadding()) {
                     when (s) {
                         1 -> GuardarobaSchermata(g, m, pagina == null, apri) { pagina = "nuovo" }
-                        2 -> LookSchermata(g, m, apri) { pagina = "look" }
+                        2 -> LookSchermata(g, m, apri, { pagina = "look" }) { pagina = "look:$it" }
                         3 -> Analisi(g, m, apri)
                         else -> Calendario(g, m, apri) { pagina = "look" }
                     }
@@ -155,8 +161,8 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
                 val chiudi = { pagina = null }
                 when (p) {
                     "nuovo" -> NuovoCapo(m, chiudi)
-                    "look" -> NuovoLook(g, m, chiudi)
-                    else -> g.capi.find { "capo:${it.id}" == p }?.let { Scheda(it, m, chiudi) }
+                    "look" -> Studio(g, null, m, chiudi)
+                    else -> if (p.startsWith("look:")) g.look.find { "look:${it.id}" == p }?.let { Studio(g, it, m, chiudi) } else g.capi.find { "capo:${it.id}" == p }?.let { Scheda(it, m, chiudi) }
                 }
             }
         }
