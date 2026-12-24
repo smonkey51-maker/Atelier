@@ -11,6 +11,7 @@ core = "1.20.0"
 glance = "1.2.0"
 mlkitScontorno = "16.0.0-beta1"
 playServicesBase = "18.11.1"
+work = "2.12.0"
 
 [libraries]
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -27,6 +28,7 @@ core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core" }
 glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 mlkit-scontorno = { group = "com.google.android.gms", name = "play-services-mlkit-subject-segmentation", version.ref = "mlkitScontorno" }
 play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
+work-runtime = { group = "androidx.work", name = "work-runtime", version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

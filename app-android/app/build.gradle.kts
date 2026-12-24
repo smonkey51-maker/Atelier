@@ -63,5 +63,7 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.mlkit.scontorno)
     implementation(libs.play.services.base)
+    // Glance porta una versione vecchia, che nell'APK ridotto fa chiudere l'app all'avvio.
+    implementation(libs.work.runtime)
     testImplementation(libs.junit)
 }

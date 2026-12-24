@@ -24,16 +24,23 @@ import java.time.LocalDate
 @Composable
 fun Composizione(capi: List<Capo>, m: Modellino, modifier: Modifier, posizioni: Map<String, Posto> = emptyMap(), onCapo: (String) -> Unit) {
     val posti = remember(capi, posizioni) { disponi(capi) + posizioni }
-    Box(modifier, contentAlignment = Alignment.Center) {
-        BoxWithConstraints(Modifier.aspectRatio(FORMA_TELA)) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        // Dove c'è poca altezza i capi stanno in fila, altrimenti diventerebbero minuscoli.
+        if (posizioni.isEmpty() && maxWidth > maxHeight * 1.5f) Row(Modifier.fillMaxSize().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            capi.forEach { c ->
+                val file = m.archivio.daMostrare(c)
+                Foto(c, file, Modifier.weight(1f).fillMaxHeight().then(if (file.extension == "webp") Modifier else Modifier.clip(RoundedCornerShape(12.dp))).clickable { onCapo(c.id) })
+            }
+        } else BoxWithConstraints(Modifier.aspectRatio(FORMA_TELA)) {
             capi.forEach { c ->
                 val p = posti.getValue(c.id)
                 val larghezza = maxWidth * p.scala
                 val altezza = larghezza * ALTEZZA_CAPO
+                val file = m.archivio.daMostrare(c)
                 Foto(
-                    c, m.archivio.daMostrare(c),
+                    c, file,
                     Modifier.offset(maxWidth * p.x - larghezza / 2, maxHeight * p.y - altezza / 2).size(larghezza, altezza)
-                        .clip(RoundedCornerShape(16.dp)).clickable { onCapo(c.id) },
+                        .then(if (file.extension == "webp") Modifier else Modifier.clip(RoundedCornerShape(16.dp))).clickable { onCapo(c.id) },
                 )
             }
         }

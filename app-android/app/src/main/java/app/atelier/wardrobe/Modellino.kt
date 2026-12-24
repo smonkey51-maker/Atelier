@@ -58,6 +58,9 @@ class Modellino(app: Application) : AndroidViewModel(app) {
     val daRitagliare = statoRitagli.asStateFlow()
     private val richiesteRitaglio = Channel<Unit>(Channel.CONFLATED)
 
+    /** Il capo per cui si è chiesto a mano di togliere lo sfondo: solo per lui si spiega se non riesce. */
+    private var chiesto: String? = null
+
     init {
         aggiornaMeteo()
         viewModelScope.launch { for (richiesta in richiesteRitaglio) ritagliaTutti() }
@@ -117,7 +120,7 @@ class Modellino(app: Application) : AndroidViewModel(app) {
             if (withContext(Dispatchers.IO) { rimasti() }.isEmpty()) return
             withContext(Dispatchers.Default) {
                 Scontorno(getApplication()).use { scontorno ->
-                    if (!scontorno.pronto()) return@use
+                    if (!scontorno.pronto()) error("Il modello non c'è")
                     while (true) {
                         val capi = rimasti()
                         statoRitagli.value = capi.size
@@ -132,6 +135,10 @@ class Modellino(app: Application) : AndroidViewModel(app) {
                             if (rimandati.size >= 3) break
                             continue
                         }
+                        if (capo.id == chiesto) {
+                            chiesto = null
+                            if (!riuscito) withContext(Dispatchers.Main) { avvisa("In questa foto non distinguo il capo dallo sfondo: tengo l'originale") }
+                        }
                         segnaRitaglio(capo.id, if (riuscito) System.currentTimeMillis() else Capo.NON_RIUSCITO)
                     }
                 }
@@ -139,8 +146,11 @@ class Modellino(app: Application) : AndroidViewModel(app) {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
+            // Senza modello o senza rete: ci si riprova da soli alla prossima apertura.
         } finally {
             statoRitagli.value = 0
+            if (chiesto != null) avvisa("Ora non riesco a togliere lo sfondo: ci riprovo alla prossima apertura")
+            chiesto = null
         }
     }
 
@@ -154,7 +164,9 @@ class Modellino(app: Application) : AndroidViewModel(app) {
     /** Passa dalla foto originale a quella senza sfondo, e viceversa. */
     fun usaOriginale(id: String, originale: Boolean) {
         modifica { g -> g.conCapo(id) { it.copy(fotoOriginale = originale, ritaglio = if (originale) it.ritaglio else 0) } }
-        if (!originale) viewModelScope.launch { turno.withLock { }; richiesteRitaglio.trySend(Unit) }
+        if (originale) return
+        chiesto = id
+        viewModelScope.launch { turno.withLock { }; richiesteRitaglio.trySend(Unit) }
     }
 
     fun aggiornaMeteo() {
