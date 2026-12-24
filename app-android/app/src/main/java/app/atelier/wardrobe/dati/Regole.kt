@@ -35,10 +35,13 @@ fun unisci(ora: Guardaroba, nuovi: Guardaroba): Guardaroba = Guardaroba(
     (ora.look + nuovi.look).groupBy { it.id }.map { (_, v) -> v.maxBy { it.updatedAt } }.sortedBy { it.createdAt },
 )
 
-/** Idea del giorno: un capo pulito per ruolo, preferendo chi riposa da più tempo. [giro] ne propone un altro. */
-fun ideaDelGiorno(capi: List<Capo>, giro: Int): List<Capo> =
+/**
+ * Idea del giorno: un capo pulito per ruolo, preferendo chi riposa da più tempo. [giro] ne propone un altro.
+ * Quello che si segna oggi non conta fino a domani, altrimenti "Indosso questo" cambierebbe il look appena scelto.
+ */
+fun ideaDelGiorno(capi: List<Capo>, giro: Int, oggi: LocalDate = LocalDate.now()): List<Capo> =
     listOf(listOf("Maglieria", "Camicie e T-shirt"), listOf("Pantaloni e jeans"), listOf("Scarpe")).mapNotNull { ruolo ->
-        val adatti = capi.filter { it.categoria in ruolo && !it.inLavatrice }.sortedBy { it.indossato.lastOrNull().orEmpty() }
+        val adatti = capi.filter { it.categoria in ruolo && !it.inLavatrice }.sortedBy { c -> c.indossato.lastOrNull { it < oggi.toString() }.orEmpty() }
         if (adatti.isEmpty()) null else adatti[Math.floorMod(giro, adatti.size)]
     }
 

@@ -37,6 +37,15 @@ class RegoleTest {
         assertEquals(listOf("b", "c"), ideaDelGiorno(capi, 0).map { it.id })
     }
 
+    @Test fun indossareIlLookNonLoCambiaFinoADomani() {
+        val oggi = java.time.LocalDate.parse("2026-12-24")
+        val prima = listOf(Capo("a", "Maglieria"), Capo("b", "Maglieria"), Capo("c", "Scarpe"), Capo("d", "Scarpe"))
+        val scelti = ideaDelGiorno(prima, 0, oggi).map { it.id }
+        val dopo = prima.map { if (it.id in scelti) it.copy(indossato = listOf("2026-12-24")) else it }
+        assertEquals(scelti, ideaDelGiorno(dopo, 0, oggi).map { it.id })
+        assertEquals(listOf("b", "d"), ideaDelGiorno(dopo, 0, oggi.plusDays(1)).map { it.id })
+    }
+
     @Test fun contaSoloICapiUsatiDiRecente() {
         val oggi = java.time.LocalDate.parse("2026-12-22")
         val capi = listOf(Capo("a", indossato = listOf("2026-12-01")), Capo("b", indossato = listOf("2026-10-01")), Capo("c"))

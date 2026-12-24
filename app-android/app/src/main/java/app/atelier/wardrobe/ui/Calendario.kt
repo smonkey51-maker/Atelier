@@ -33,7 +33,8 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
     var scelto by rememberSaveable { mutableIntStateOf(0) }
     var giro by rememberSaveable { mutableIntStateOf(0) }
     val data = oggi.plusDays(scelto.toLong())
-    val idea = remember(g, scelto, giro) { ideaDelGiorno(g.capi, scelto + giro) }
+    val idea = remember(g, scelto, giro, oggi) { ideaDelGiorno(g.capi, scelto + giro, oggi) }
+    val indossato = scelto == 0 && idea.isNotEmpty() && idea.all { oggi.toString() in it.indossato }
     Column(
         Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -66,7 +67,7 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Indosso questo") }
+                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp), enabled = !indossato) { TestoTasto(if (indossato) "Indossato oggi" else "Indosso questo") }
                 OutlinedButton({ giro++ }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Cambia look") }
             }
         }
