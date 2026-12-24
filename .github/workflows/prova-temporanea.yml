@@ -2,6 +2,8 @@ name: Prova temporanea
 on:
   push:
     branches: [claude/prova-schermate]
+permissions:
+  contents: write
 jobs:
   prova:
     runs-on: ubuntu-latest
@@ -32,3 +34,10 @@ jobs:
         with:
           name: schermate
           path: schermate
+      - name: Schermate (dati finti) in un ramo temporaneo
+        if: always()
+        run: |
+          rm -rf /tmp/s && mkdir /tmp/s && cp -r schermate/. /tmp/s/ && cd /tmp/s
+          git init -q -b claude/schermate-prova && git add -A
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Schermate di prova"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/schermate-prova
