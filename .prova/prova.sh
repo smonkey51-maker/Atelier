@@ -29,7 +29,7 @@ premi Stagioni; scatta 11-stagioni
 premi Numeri; scatta 12-insight
 premi Calendario; scatta 13-calendario
 premi "Indosso questo"; scatta 13b-dopo-indosso; sleep 6
-premi Guardaroba; premi Capi; premi Maglione; premi "In lavatrice"; indietro; premi Lavatrice; scatta 13c-lavatrice; premi Calendario
+premi Guardaroba; premi Capi; premi Maglione; premi "In lavatrice"; indietro; premi Lavatrice; scatta 13c-lavatrice; premi "Bucato fatto"; scatta 13d-bucato; premi Annulla; premi Lavatrice; scatta 13e-annullato; premi Calendario
 adb shell wm size 1080x1920; adb shell wm density 480; adb shell settings put system font_scale 1.3; W=1080; H=1920; sleep 8
 premi "Più tardi"; scatta 14-piccolo-calendario
 premi Guardaroba; scatta 15-piccolo-analisi
