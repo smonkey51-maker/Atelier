@@ -212,11 +212,11 @@ fun disponi(capi: List<Capo>): Map<String, Posto> {
     val conGiacca = 0 in ruoli
     return capi.associate { c ->
         c.id to when (ruolo(c)) {
-            0 -> Posto(0.27f, 0.27f, 0.48f)
-            1 -> if (conGiacca) Posto(0.75f, 0.24f, 0.44f) else Posto(0.27f, 0.28f, 0.48f)
-            2 -> if (conGiacca) Posto(0.75f, 0.73f, 0.48f) else Posto(0.75f, 0.32f, 0.48f)
-            3 -> if (conGiacca) Posto(0.25f, 0.68f, 0.34f) else Posto(0.28f, 0.76f, 0.42f)
-            else -> if (conGiacca) Posto(0.25f, 0.92f, 0.15f) else Posto(0.75f, 0.77f, 0.36f)
+            0 -> Posto(0.26f, 0.24f, 0.44f)
+            1 -> if (conGiacca) Posto(0.75f, 0.24f, 0.44f) else Posto(0.26f, 0.28f, 0.46f)
+            2 -> if (conGiacca) Posto(0.75f, 0.73f, 0.48f) else Posto(0.75f, 0.32f, 0.46f)
+            3 -> if (conGiacca) Posto(0.26f, 0.605f, 0.3f) else Posto(0.28f, 0.76f, 0.42f)
+            else -> if (conGiacca) Posto(0.26f, 0.87f, 0.24f) else Posto(0.75f, 0.77f, 0.36f)
         }
     }
 }

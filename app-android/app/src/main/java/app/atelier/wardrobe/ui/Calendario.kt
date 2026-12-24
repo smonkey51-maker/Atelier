@@ -22,7 +22,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val ITALIANO = Locale.ITALY
-private val MESE = DateTimeFormatter.ofPattern("MMMM yyyy", ITALIANO)
 private val GIORNO = DateTimeFormatter.ofPattern("EEEE d MMMM", ITALIANO)
 private val INIZIALE = DateTimeFormatter.ofPattern("EEEEE", ITALIANO)
 
@@ -40,7 +39,6 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.padding(horizontal = 16.dp)) { Intestazione("Calendario", null, "Nuovo look", onNuovo) }
-        Text(data.format(MESE).replaceFirstChar(Char::uppercase), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         // I giorni come pillole alte: tutta la colonna si tocca, quella scelta è piena.
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) { i ->

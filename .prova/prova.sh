@@ -10,6 +10,7 @@ metti .prova/out/guardaroba.json files/guardaroba.json
 for f in .prova/out/c*.*; do metti $f files/foto/$(basename $f); done
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell settings put global hide_error_dialogs 1 </dev/null
+adb shell cmd alarm set-timezone Europe/Rome; adb shell setprop persist.sys.timezone Europe/Rome
 adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
 read W H <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')"
 scatta(){ sleep 4; adb exec-out screencap -p > schermate/$1.png; }
@@ -22,14 +23,12 @@ premi "Non mi piace"; scatta 05-scartata; premi "Indosso questo"; scatta 06-indo
 premi Guardaroba; scatta 07-capi
 premi Maglione; scatta 08-scheda; premi Altro; scatta 09-menu; indietro; indietro
 premi Look; scatta 10-look; premi Modifica; scatta 11-modifica; indietro
-premi "Nuovo look"; scatta 12-studio-vuoto; premi Maglione; premi Pantaloni; premi Cintura; premi Scarpe; premi Stivaletti
+premi "Nuovo look"; scatta 12-studio-vuoto; premi Maglione; premi "Pantaloni e jeans"; premi Pantaloni; adb shell input swipe $((W*9/10)) $((H*73/100)) $((W/10)) $((H*73/100)) 200; premi Scarpe; premi Stivaletti; adb shell input tap $((W/10)) $((H*60/100))
 adb shell input swipe $((W*3/10)) $((H*30/100)) $((W*6/10)) $((H*40/100)) 400; scatta 13-studio; indietro
 premi Calendario; scatta 14-calendario
 adb shell input tap $((W*4/10)) $((H*22/100)); scatta 15-altro-giorno
 premi Profilo; premi "Aggiungi il widget"; scatta 16-widget-richiesta; premi "Add to home screen"; premi "Add automatically"; premi "Add"; adb shell input keyevent 3; sleep 15; scatta 17-widget
-adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; sleep 60; premi Guardaroba; premi Capi; scatta 18-dopo-ritaglio
-adb shell run-as $P ls -l files/foto > schermate/foto.txt; adb shell run-as $P cat files/guardaroba.json | head -c 1500 >> schermate/foto.txt
-adb logcat -d | grep -iE "mlkit|moduleinstall|subject" | tail -40 > schermate/mlkit.txt
+adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; sleep 3; premi Home; scatta 18-home-ora
 adb shell wm size 1080x1920; adb shell wm density 480; adb shell settings put system font_scale 1.3; W=1080; H=1920; sleep 8
 premi "Più tardi"; premi Home; scatta 19-piccolo-home
 premi Calendario; scatta 20-piccolo-calendario

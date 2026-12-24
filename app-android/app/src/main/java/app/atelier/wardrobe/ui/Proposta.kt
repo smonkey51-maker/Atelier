@@ -54,7 +54,7 @@ private fun Carta(p: Proposta, posto: String, piace: Boolean, m: Modellino, onCa
             }
             IconButton({ m.scarta(p) }) { Icon(painterResource(R.drawable.ic_scarta), "Non mi piace", tint = Inchiostro) }
             IconToggleButton(piace, { m.piace(p) }) {
-                Icon(painterResource(R.drawable.ic_cuore), "Mi piace, salva nei look", tint = if (piace) OroScuro else Inchiostro)
+                Icon(painterResource(if (piace) R.drawable.ic_cuore_pieno else R.drawable.ic_cuore), "Mi piace, salva nei look", tint = if (piace) OroScuro else Inchiostro)
             }
         }
     }

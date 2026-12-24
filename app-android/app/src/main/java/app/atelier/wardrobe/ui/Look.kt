@@ -36,7 +36,7 @@ private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (Stri
                     }
                 }
                 IconToggleButton(look.preferito, { m.preferitoLook(look.id) }) {
-                    Icon(painterResource(R.drawable.ic_cuore), "Preferito", tint = if (look.preferito) OroScuro else Inchiostro)
+                    Icon(painterResource(if (look.preferito) R.drawable.ic_cuore_pieno else R.drawable.ic_cuore), "Preferito", tint = if (look.preferito) OroScuro else Inchiostro)
                 }
             }
             if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp), color = Inchiostro) else Composizione(capi, m, Modifier.fillMaxWidth().weight(1f), look.posizioni, onCapo)
