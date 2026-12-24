@@ -180,7 +180,7 @@ fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, tenue:
                     .selectable(qui, role = Role.Tab) {
                         if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onScegli(i)
-                    }.padding(horizontal = 8.dp),
+                    }.padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 TestoTasto(voce, when { qui && tenue -> Salvia; qui -> Inchiostro; tenue -> MaterialTheme.colorScheme.onSurfaceVariant; else -> Crema }, 13.sp)

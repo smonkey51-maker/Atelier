@@ -22,7 +22,7 @@ premi "Vedi tutti"; scatta 03-vedi-tutti; indietro
 premi Maglione; scatta 04-capo; giu; scatta 05-capo-giu; indietro
 premi "Aggiungi un capo"; scatta 06-nuovo-capo; indietro
 premi Look; scatta 07-look
-premi "Nuovo look"; scatta 08-nuovo-look; indietro
+premi "Nuovo look"; premi Camicia; premi Pantaloni; scatta 08-nuovo-look; indietro
 premi Analisi; scatta 09-utilizzo
 premi Colori; scatta 10-colori
 premi Stagioni; scatta 11-stagioni
@@ -32,5 +32,5 @@ adb shell wm size 1080x1920; adb shell wm density 480; adb shell settings put sy
 premi "Più tardi"; scatta 14-piccolo-calendario
 premi Guardaroba; scatta 15-piccolo-analisi
 premi Look; scatta 16-piccolo-look
-premi Capi; scatta 17-piccolo-capi
+premi Capi; scatta 17-piccolo-capi; premi "Vedi tutti"; scatta 18-piccolo-vetro
 adb logcat -d -b crash > schermate/crash.txt

@@ -130,7 +130,7 @@ private fun Mattonella(quanti: Int, cosa: String, modifier: Modifier) {
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text("$quanti", fontSize = 84.sp, lineHeight = 84.sp, color = Salvia, style = Cifre)
-        Text(cosa, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TestoTasto(cosa, MaterialTheme.colorScheme.onSurfaceVariant, 16.sp)
     }
 }
 
