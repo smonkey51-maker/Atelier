@@ -89,6 +89,11 @@ class Modellino(app: Application) : AndroidViewModel(app) {
         g.conCapo(id) { if (it.inLavatrice) it.copy(stato = "", curatoIl = LocalDate.now().toString()) else it.copy(stato = "lavatrice") }
     }
 
+    /** Bucato fatto: tutti i capi in lavatrice tornano disponibili. */
+    fun tuttiPuliti() = modifica(fatto = "Bucato fatto") { g ->
+        g.capi.filter { it.inLavatrice }.fold(g) { acc, c -> acc.conCapo(c.id) { it.copy(stato = "", curatoIl = LocalDate.now().toString()) } }
+    }
+
     fun indosso(ids: List<String>) = modifica(fatto = "Segnato come indossato oggi") { g ->
         val oggi = LocalDate.now().toString()
         ids.fold(g) { acc, id -> acc.conCapo(id) { if (oggi in it.indossato) it else it.copy(indossato = (it.indossato + oggi).takeLast(60)) } }
