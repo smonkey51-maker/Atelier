@@ -53,7 +53,7 @@
     'Metti in lavatrice':'Send to laundry','Aggiungi ai preferiti':'Add to favorites',
     'Aggiungi foto':'Add photo','Modifica':'Edit','Rimuovi capo':'Remove item',
     'Chiudi':'Close','Rimuovi':'Remove','Apri il prodotto':'Open product',
-    'Lavati':'Washed','Tutti lavati':'Mark all washed',
+    'Lavati':'Washed','Lavati e pronti':'Clean & ready','Home':'Home','Tutti lavati':'Mark all washed',
     'Accedi con Google':'Sign in with Google','Sincronizza ora':'Sync now','Esci':'Sign out','Installa app':'Install app',
     'Accedi con Google per ritrovare i tuoi capi su ogni dispositivo.':'Sign in with Google to access your wardrobe across devices.',
     'Accedi con Google per ritrovare i tuoi capi su ogni dispositivo e creare le immagini dei capi senza foto.':'Sign in with Google to access your wardrobe across devices and create images for items without a photo.',

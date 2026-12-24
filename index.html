@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="PRADA ATELIER">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-600-normal.woff2">
-  <link rel="stylesheet" href="/atelier.min.css?v=3">
+  <link rel="stylesheet" href="/atelier.min.css?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..600;1,400..500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,12 +27,6 @@
     <div class="top-inner">
       <span class="brand" aria-label="Prada Atelier">PRADA</span>
       <button class="profile-btn" id="profileBtn" type="button" aria-label="Profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></button>
-      <nav class="tabs" role="tablist" aria-label="Sezioni">
-        <button class="tab" role="tab" data-tab="today" aria-selected="true"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-text">Oggi</span></button>
-        <button class="tab" role="tab" data-tab="wardrobe" aria-selected="false"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/></svg></span><span class="nav-text">Capi</span></button>
-        <button class="tab" role="tab" data-tab="looks" aria-selected="false"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg></span><span class="nav-text">Looks</span></button>
-        <button class="tab" role="tab" data-tab="week" aria-selected="false"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="nav-text">Agenda</span></button>
-      </nav>
     </div>
   </header>
 
@@ -51,10 +45,10 @@
 
   <main>
     <section id="view-today" role="tabpanel">
-      <div class="greet">
+      <div class="greet hero">
+        <img class="hero-img" src="/assets/prada/look-campaign.webp" alt="" fetchpriority="high">
         <p class="date"><span id="todayDate"></span> · <span id="greeting"></span></p>
         <h1>Cosa indosso oggi?</h1>
-        <p class="sub">Il tuo curatore d’immagine per la giornata di oggi.</p>
         <p id="todayLine" class="lede"></p>
       </div>
       <div id="weather" class="idea-card agenda">
@@ -70,8 +64,8 @@
       </div>
       <div id="agenda" class="idea-card agenda">
         <div id="agendaInfo"></div>
-        <div class="manual">
-          <p class="small">Un impegno che non è nel calendario?</p>
+        <details class="more">
+          <summary>Un impegno che non è nel calendario?</summary>
           <div class="chips-inline" role="group" aria-label="Aggiungi un impegno">
             <button type="button" class="chip" data-occ="lavoro">Lavoro</button>
             <button type="button" class="chip" data-occ="serata">Serata</button>
@@ -84,7 +78,7 @@
             <input id="manualText" maxlength="80" autocomplete="off" placeholder="Es. cena con Anna" aria-label="Descrivi un impegno">
             <button type="submit" class="btn secondary">Aggiungi</button>
           </form>
-        </div>
+        </details>
       </div>
       <div id="todayEmpty" class="empty hidden">
         <h2>Il tuo guardaroba comincia da qui</h2>
@@ -111,10 +105,10 @@
             <button class="btn" id="wearIdea">Indossa questo look</button>
             <button class="btn secondary" id="anotherIdea" aria-label="Cambia look" title="Cambia look">Cambia look</button>
           </div>
-          <div class="manual">
-            <label for="inspoName">Ispirazione di stile</label>
+          <details class="more">
+            <summary>Ispirazione di stile</summary>
             <form id="inspoForm" class="inspo-form">
-              <input id="inspoName" maxlength="60" autocomplete="off" placeholder="Es. Timothée Chalamet">
+              <input id="inspoName" aria-label="Ispirazione di stile" maxlength="60" autocomplete="off" placeholder="Es. Timothée Chalamet">
               <div class="actions">
                 <button type="submit" class="btn secondary" id="inspoBtn">Crea con i miei capi</button>
                 <button type="button" class="btn secondary" id="celebBtn">Cerca i suoi look</button>
@@ -122,24 +116,26 @@
             </form>
             <p id="inspoStatus" class="small" role="status"></p>
             <div id="celeb" class="celeb hidden"></div>
-          </div>
+          </details>
         </div>
         <div id="tomorrow" class="idea-card hidden"></div>
-        <div class="view-head sec">
-          <h2>Lavati <span id="cleanCount" class="muted">0</span></h2>
+        <div class="counts">
+          <button type="button" class="count" data-list="washPanel" aria-expanded="false" aria-controls="washPanel"><span>In lavatrice</span><strong id="washCount">0</strong></button>
+          <button type="button" class="count" data-list="cleanPanel" aria-expanded="false" aria-controls="cleanPanel"><span>Lavati e pronti</span><strong id="cleanCount">0</strong></button>
         </div>
-        <div id="cleanList"></div>
-        <div class="view-head sec">
-          <h2>In lavatrice <span id="washCount" class="muted">0</span></h2>
+        <section id="washPanel" class="hidden" aria-label="In lavatrice">
           <button class="btn secondary hidden" id="washAll">Tutti lavati</button>
-        </div>
-        <div id="washList"></div>
+          <div id="washList"></div>
+        </section>
+        <section id="cleanPanel" class="hidden" aria-label="Lavati e pronti">
+          <div id="cleanList"></div>
+        </section>
       </div>
     </section>
 
     <section id="view-week" role="tabpanel" class="hidden">
       <div class="view-head">
-        <h1>Agenda</h1>
+        <h1>Calendario</h1>
         <button class="v2-add" id="weekAdd" type="button" aria-label="Aggiungi un impegno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <p id="weekRange"></p>
         <p class="small">I tuoi outfit della settimana</p>
@@ -199,8 +195,9 @@
     </section>
 
     <section id="view-analysis" role="tabpanel" class="hidden" aria-labelledby="analysisTitle">
-      <div class="view-head"><button class="back-btn" type="button" data-back="profile" aria-label="Indietro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <h1 id="analysisTitle">Statistiche</h1></div>
+      <div class="view-head">
+        <h1 id="analysisTitle">Analisi</h1>
+      </div>
       <div class="v2-seg" id="analysisTabs" role="tablist" aria-label="Analisi">
         <button type="button" role="tab" data-an="use" aria-selected="true">Utilizzo</button>
         <button type="button" role="tab" data-an="colors" aria-selected="false">Colori</button>
@@ -253,6 +250,14 @@
 
   </main>
 
+  <nav class="tabs" role="tablist" aria-label="Sezioni">
+    <button class="tab" role="tab" data-tab="today" aria-selected="true" aria-label="Home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-text">Home</span></button>
+    <button class="tab" role="tab" data-tab="wardrobe" aria-selected="false" aria-label="Guardaroba"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5V8a2 2 0 1 0-2-2"/><path d="M12 8.5l8.6 6.3c1 .8.5 2.2-.7 2.2H4.100c-1.2 0-1.7-1.4-.7-2.200z"/></svg></span><span class="nav-text">Guardaroba</span></button>
+    <button class="tab" role="tab" data-tab="looks" aria-selected="false" aria-label="Look"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="4" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 15.500v2a2.5 2.5 0 0 1-2.5 2.500H6.500A2.5 2.5 0 0 1 4 17.500V11a2.5 2.5 0 0 1 2.5-2.500h2"/></svg></span><span class="nav-text">Look</span></button>
+    <button class="tab" role="tab" data-tab="analysis" aria-selected="false" aria-label="Analisi"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-8M20 20V5"/></svg></span><span class="nav-text">Analisi</span></button>
+    <button class="tab" role="tab" data-tab="week" aria-selected="false" aria-label="Calendario"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="nav-text">Calendario</span></button>
+  </nav>
+
   <dialog id="detail" aria-labelledby="detailTitle">
     <img id="detailImg" class="dialog-img" alt="">
     <div class="dialog-body">
@@ -290,8 +295,8 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/atelier-extra.min.js?v=2" defer></script>
-  <script src="/atelier-core.min.js?v=2"></script>
+  <script src="/atelier-extra.min.js?v=3" defer></script>
+  <script src="/atelier-core.min.js?v=3"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>

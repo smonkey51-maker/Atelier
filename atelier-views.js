@@ -27,7 +27,7 @@
     coreShowTab(name);
     Object.entries(EXTRA).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', k !== name); });
     if (EXTRA[name]) {
-      $$('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+      $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
       $('#profileBtn')?.classList.toggle('active', name === 'profile' || name === 'diary');
     }
     if (name === 'analysis') renderAnalysis();

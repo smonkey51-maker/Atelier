@@ -190,9 +190,9 @@ function dayCardHtml(p, byId) {
 function renderWeek(byId) {
   let html = '';
   if (allEvents === null) {
-    html += '<p class="muted">Collega Google Calendar (dalla sezione «Oggi») per avere gli outfit in base ai tuoi impegni. Intanto ecco un\'idea per ogni giorno.</p>';
+    html += '<p class="muted">Collega Google Calendar (dalla sezione «Home») per avere gli outfit in base ai tuoi impegni. Intanto ecco un\'idea per ogni giorno.</p>';
   }
-  if (!place) html += '<p class="small">Indica dove sei in «Oggi» per tener conto anche del meteo.</p>';
+  if (!place) html += '<p class="small">Indica dove sei in «Home» per tener conto anche del meteo.</p>';
   html += [...plans.values()].map(p => dayCardHtml(p, byId)).join('');
   $('#weekList').innerHTML = html;
 }

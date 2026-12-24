@@ -766,7 +766,7 @@ function renderWeather() {
     $('#weatherSetup').classList.remove('hidden');
   } else if (weather) {
     html = '<div class="wx-card">' + wxIcon(weather, '', true) +
-      '<div class="wx-main"><span class="wx-city">' + esc(place.name) + '</span><span class="wx-temp">' + (weather.now ?? weather.tmax) + '°</span></div>' +
+      '<div class="wx-main"><span class="wx-temp">' + (weather.now ?? weather.tmax) + '°</span> <span class="wx-city">' + esc(place.name) + '</span></div>' +
       '<div class="wx-side"><span>' + WX_LABEL[wxKind(weather)] + '</span><span><span>Max ' + weather.tmax + '°</span> <span>Min ' + weather.tmin + '°</span></span>' +
       '<span>Pioggia ' + weather.rain + '%</span></div></div>' +
       (wxNow?.rainy ? '<p class="small">Porta un ombrello.</p>' : '') +
@@ -1466,6 +1466,14 @@ $('#washAll').onclick = async () => {
 
 $('#goAdd').onclick = () => showTab('add');
 $('#goAddToday').onclick = () => showTab('add');
+// Le due tessere di Oggi aprono l'elenco corrispondente, uno alla volta
+document.querySelectorAll('.count').forEach(b => { b.onclick = () => {
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  document.querySelectorAll('.count').forEach(x => {
+    x.setAttribute('aria-expanded', String(x === b && open));
+    document.getElementById(x.dataset.list).classList.toggle('hidden', !(x === b && open));
+  });
+}; });
 document.querySelectorAll('.tab').forEach(t => { t.onclick = () => showTab(t.dataset.tab); });
 
 /* ---------- Aggiungi capi ---------- */
@@ -1696,7 +1704,6 @@ function renderLooks(looks, garments) {
     const inWash = items.filter(washing).length;
     const shown = items.slice(0, 4);
     return '<article class="look' + (l.preferito ? ' is-fav' : '') + '" data-fav="' + (l.preferito ? '1' : '') + '" data-search="' + esc((l.nome + ' ' + (l.composizione || '')).toLowerCase()) + '">' +
-      '<div class="look-mini">' + shown.slice(0, 3).map(g => photoHtml(g.id, 'look-mini-img', g.tipo || 'Capo')).join('') + '</div>' +
       '<div class="board n' + shown.length + '">' + (shown.length
         ? shown.map(g => '<figure>' + photoHtml(g.id, 'board-img fade', g.tipo || 'Capo') + '</figure>').join('')
         : '<p class="board-text">' + esc(l.composizione || '') + '</p>') + '</div>' +

@@ -55,7 +55,6 @@
     const head = $('#todayContent > .idea-card:first-child > h2');
     if (head && !head.querySelector('.ai-mark')) {
       head.insertAdjacentHTML('afterbegin', AI_MARK + ' ');
-      head.insertAdjacentHTML('afterend', '<p class="compose-sub">L’intelligenza predittiva sincronizzata sul clima attuale.</p>');
     }
     const another = $('#anotherIdea');
     if (another && !another.querySelector('.ai-mark')) another.insertAdjacentHTML('afterbegin', AI_MARK + ' ');
