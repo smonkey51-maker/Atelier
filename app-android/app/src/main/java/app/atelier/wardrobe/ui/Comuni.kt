@@ -1,5 +1,19 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.foundation.text.TextAutoSize
+import android.os.Build
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.annotation.DrawableRes
@@ -84,15 +98,54 @@ fun Foto(capo: Capo, file: File, modifier: Modifier = Modifier, lato: Int = 400)
     }
 }
 
+/** Testo su una riga che si rimpicciolisce invece di tagliarsi, per i tasti con caratteri ingranditi. */
+@Composable
+fun TestoTasto(testo: String, colore: Color = Color.Unspecified, massimo: TextUnit = 14.sp) {
+    Text(
+        testo, color = colore, maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold,
+        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = massimo, stepSize = 0.5.sp),
+    )
+}
+
+/** Quello che scorre sotto la barra, ridisegnato sfocato: il vetro smerigliato di Android 17. */
+class Vetro(val sotto: GraphicsLayer, val sfocato: GraphicsLayer)
+
+@Composable
+fun ricordaVetro(): Vetro {
+    val sotto = rememberGraphicsLayer()
+    val sfocato = rememberGraphicsLayer()
+    return remember { Vetro(sotto, sfocato) }
+}
+
+/** Da mettere sui contenuti: li disegna e ne tiene una copia per il vetro. */
+fun Modifier.sottoIlVetro(vetro: Vetro): Modifier = drawWithContent {
+    vetro.sotto.record { this@drawWithContent.drawContent() }
+    drawLayer(vetro.sotto)
+}
+
+/** Da mettere sulla barra. Prima di Android 12 la sfocatura non esiste: resta il fondo quasi pieno. */
+@Composable
+private fun Modifier.vetro(vetro: Vetro, tinta: Color): Modifier {
+    if (Build.VERSION.SDK_INT < 31) return background(tinta.copy(alpha = 0.97f))
+    var dove by remember { mutableStateOf(Offset.Zero) }
+    return onGloballyPositioned { dove = it.positionInRoot() }.drawBehind {
+        val raggio = 24.dp.toPx()
+        vetro.sfocato.renderEffect = BlurEffect(raggio, raggio, TileMode.Clamp)
+        vetro.sfocato.record { translate(-dove.x, -dove.y) { drawLayer(vetro.sotto) } }
+        drawLayer(vetro.sfocato)
+        drawRect(tinta.copy(alpha = 0.62f))
+    }
+}
+
 data class Voce(val nome: String, @DrawableRes val icona: Int)
 
 /** Barra flottante come sul sito: la voce scelta si allarga in una pillola crema con il suo nome. */
 @Composable
-fun Barra(voci: List<Voce>, scelta: Int, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
+fun Barra(voci: List<Voce>, scelta: Int, vetro: Vetro, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
     val tocco = LocalHapticFeedback.current
     Row(
         modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f)).border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+            .clip(CircleShape).vetro(vetro, MaterialTheme.colorScheme.surfaceContainerHigh).border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
             .padding(7.dp).selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

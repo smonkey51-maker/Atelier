@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,11 +52,13 @@ private fun SchedaLook(look: Look, capi: List<Capo>, m: Modellino, onCapo: (Stri
             }
             if (capi.isEmpty()) Text(look.composizione, Modifier.fillMaxWidth().padding(8.dp)) else Mosaico(capi, m, Modifier.fillMaxWidth().weight(1f), onCapo)
         }
-        Text(look.nome, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-        Text(if (capi.size == 1) "1 capo" else "${capi.size} capi", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(look.nome, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (capi.size == 1) "1 capo" else "${capi.size} capi", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({ m.indosso(capi.map { it.id }) }, Modifier.weight(1f).height(56.dp), enabled = capi.isNotEmpty()) { Text("Indossa") }
-            OutlinedButton({ m.duplicaLook(look.id) }, Modifier.weight(1f).height(56.dp)) { Text("Duplica") }
+            Button({ m.indosso(capi.map { it.id }) }, Modifier.weight(1f).height(56.dp), enabled = capi.isNotEmpty()) { TestoTasto("Indossa") }
+            OutlinedButton({ m.duplicaLook(look.id) }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Duplica") }
         }
     }
 }
@@ -75,7 +78,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
             if (visibili.isEmpty()) Text("Nessun look: creane uno con il più.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val pagine = rememberPagerState { visibili.size }
-        HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 72.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
+        HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = if (visibili.size > 1) 56.dp else 16.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
             visibili.getOrNull(i)?.let { look -> SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) }
         }
     }

@@ -1,5 +1,9 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import app.atelier.wardrobe.Modellino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -25,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import app.atelier.wardrobe.dati.*
 import java.time.LocalDate
 
-private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Insight")
+private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Numeri")
 
 @Composable
 private fun Cartella(modifier: Modifier = Modifier, contenuto: @Composable ColumnScope.() -> Unit) {
@@ -41,19 +45,38 @@ private fun Barre(titolo: String, voci: List<String>, modifier: Modifier) {
     Cartella(modifier) {
         Text(titolo, style = MaterialTheme.typography.titleLarge)
         if (conteggi.isEmpty()) Text("Nessun dato nelle schede.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Poche voci restano in alto, tante si stringono: la scheda è alta quanto serve.
         conteggi.forEach { (nome, quanti) ->
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
-                Text("$nome · $quanti")
-                LinearProgressIndicator({ quanti.toFloat() / conteggi.first().value }, Modifier.fillMaxWidth().height(12.dp), color = Salvia, drawStopIndicator = {})
+            Column(Modifier.weight(1f, fill = false).heightIn(max = 68.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    campione(nome)?.let { Box(Modifier.padding(end = 10.dp).size(18.dp).clip(CircleShape).background(it).border(1.dp, Crema.copy(alpha = 0.3f), CircleShape)) }
+                    Text(nome, Modifier.weight(1f), fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("$quanti", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                LinearProgressIndicator(
+                    { quanti.toFloat() / conteggi.first().value }, Modifier.fillMaxWidth().height(10.dp),
+                    color = Salvia, trackColor = MaterialTheme.colorScheme.outlineVariant, drawStopIndicator = {},
+                )
             }
         }
     }
 }
 
+/** Il pallino accanto al nome del colore, per i nomi più comuni. */
+private fun campione(nome: String): Color? = CAMPIONI.firstOrNull { nome.startsWith(it.first, ignoreCase = true) }?.second
+
+private val CAMPIONI = listOf(
+    "Blu" to Color(0xFF2B4A7F), "Azzurr" to Color(0xFF8DB7DB), "Celeste" to Color(0xFFA9CFE8), "Navy" to Color(0xFF1C2A48), "Bianc" to Color(0xFFF7F5F0),
+    "Panna" to Color(0xFFE8DCC4), "Crema" to Color(0xFFF0E4C8), "Beige" to Color(0xFFD3BD98), "Sabbia" to Color(0xFFCDB88F), "Cammello" to Color(0xFFB98B55),
+    "Marron" to Color(0xFF6B4A32), "Cuoio" to Color(0xFF9A5B32), "Grigi" to Color(0xFF8A8A8A), "Antracite" to Color(0xFF3B3D40), "Ner" to Color(0xFF111111),
+    "Verd" to Color(0xFF3F6B4C), "Oliva" to Color(0xFF6B6B3A), "Kaki" to Color(0xFF8C8255), "Ross" to Color(0xFFA83232), "Bordeaux" to Color(0xFF5E1F2D),
+    "Rosa" to Color(0xFFE3AFBA), "Arancion" to Color(0xFFD9803A), "Giall" to Color(0xFFE0BE4A), "Viola" to Color(0xFF6B4A84), "Lilla" to Color(0xFFBDA5D0),
+)
+
 @Composable
 private fun Numero(quanti: Int, cosa: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("$quanti", Modifier.width(44.dp), fontFamily = Cormorant, fontSize = 24.sp)
+        Text("$quanti", Modifier.width(48.dp), fontSize = 28.sp, style = Cifre)
         Text(cosa, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -71,11 +94,11 @@ private fun ColumnScope.Utilizzo(g: Guardaroba, m: Modellino, onCapo: (String) -
                     drawArc(fondo, 0f, 360f, false, style = tratto)
                     drawArc(Salvia, -90f, 360f * quota, false, style = tratto)
                 }
-                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, fontFamily = Cormorant, fontSize = 24.sp, lineHeight = 26.sp)
+                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, style = Cifre, fontSize = 24.sp, lineHeight = 26.sp)
             }
             Column {
                 Numero(g.capi.size, "Capi totali")
-                Numero(usati, "Usati negli ultimi 30 giorni")
+                Numero(usati, "Usati in 30 giorni")
                 Numero(g.capi.size - usati, "Poco utilizzati")
             }
         }
@@ -96,15 +119,18 @@ private fun ColumnScope.Utilizzo(g: Guardaroba, m: Modellino, onCapo: (String) -
     }
 }
 
+/** Cifre alte tutte uguali: quelle "all'antica" del carattere sembrano di misure diverse. */
+private val Cifre = TextStyle(fontFamily = Cormorant, fontFeatureSettings = "lnum")
+
 /** Un numero grande nella sua mattonella. */
 @Composable
 private fun Mattonella(quanti: Int, cosa: String, modifier: Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("$quanti", fontFamily = Cormorant, fontSize = 64.sp, color = Salvia)
-        Text(cosa, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$quanti", fontSize = 84.sp, lineHeight = 84.sp, color = Salvia, style = Cifre)
+        Text(cosa, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -116,11 +142,11 @@ fun Analisi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Intestazione("Analisi", null)
-        Unite(SCHEDE, scheda) { scheda = it }
+        Unite(SCHEDE, scheda, tenue = true) { scheda = it }
         when (scheda) {
             0 -> Utilizzo(g, m, onCapo)
-            1 -> Barre("I tuoi colori", g.capi.map { it.colore }, Modifier.weight(1f))
-            2 -> Barre("Per stagione", g.capi.map { it.stagione }, Modifier.weight(1f))
+            1 -> Barre("I tuoi colori", g.capi.map { it.colore }, Modifier.weight(1f, fill = false))
+            2 -> Barre("Per stagione", g.capi.map { it.stagione }, Modifier.weight(1f, fill = false))
             else -> {
                 listOf(
                     listOf(g.capi.count { it.indossato.isEmpty() } to "Mai indossati", g.capi.count { it.inLavatrice } to "In lavatrice"),

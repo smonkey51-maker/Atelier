@@ -66,8 +66,8 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp)) { Text("Indosso questo", maxLines = 1) }
-                OutlinedButton({ giro++ }, Modifier.weight(1f).height(56.dp)) { Text("Cambia look", maxLines = 1) }
+                if (scelto == 0) Button({ m.indosso(idea.map { it.id }) }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Indosso questo") }
+                OutlinedButton({ giro++ }, Modifier.weight(1f).height(56.dp)) { TestoTasto("Cambia look") }
             }
         }
     }

@@ -1,5 +1,9 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
@@ -113,9 +117,9 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = SottoBarra + 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item(span = riga) { TextButton({ tutti = false }, Modifier.heightIn(min = 48.dp)) { Text("← Indietro") } }
+            item(span = riga) { TestataPagina(reparto ?: "Tutti i capi", { tutti = false }) { Text("${visibili.size}", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             if (visibili.isEmpty()) item(span = riga) { Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            items(visibili, key = { it.id }) { c -> Riquadro(c, m, Modifier.animateItem()) { onCapo(c.id) } }
+            items(visibili, key = { it.id }) { c -> Tessera(c, m, Modifier.animateItem().aspectRatio(0.72f)) { onCapo(c.id) } }
         }
         return
     }
@@ -126,13 +130,13 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
         Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo)
         OutlinedTextField(
             cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
-            placeholder = { Text("Cerca un capo, colore, materiale…", maxLines = 1) },
+            placeholder = { Text("Cerca nel guardaroba…", maxLines = 1) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
         )
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             REPARTI.forEach { r -> Casella(r, reparto == r.categoria, Modifier.width(104.dp)) { reparto = if (reparto == r.categoria) null else r.categoria } }
         }
-        Unite(listOf("Disponibili", "Lavatrice", "Iconici", "Tutti"), STATI.indexOf(stato)) { stato = STATI[it] }
+        Unite(listOf("Disponibili", "Lavatrice", "Iconici", "Tutti"), STATI.indexOf(stato), tenue = true) { stato = STATI[it] }
         if (visibili.isEmpty()) Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val righe = if (maxHeight >= 340.dp) 2 else 1
@@ -151,44 +155,65 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
     }
 }
 
-/** Tasti uniti di Android 17: quello scelto diventa una pillola, gli altri restano squadrati. */
+/**
+ * Tasti uniti di Android 17: quello scelto diventa una pillola, gli altri restano squadrati.
+ * `tenue` è per il secondo livello, così non compete con quello sopra.
+ */
 @Composable
-fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
-    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, tenue: Boolean = false, onScegli: (Int) -> Unit) {
+    val tocco = LocalHapticFeedback.current
+    Row(modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(if (tenue) 0.dp else 2.dp)) {
         voci.forEachIndexed { i, voce ->
             val qui = i == scelta
-            val dentro by animateDpAsState(if (qui) 24.dp else 6.dp, spring(dampingRatio = 0.6f), label = "angoli")
+            val dentro by animateDpAsState(if (qui || tenue) 24.dp else 6.dp, spring(dampingRatio = 0.6f), label = "angoli")
             val inizio = if (i == 0) 24.dp else dentro
             val fine = if (i == voci.lastIndex) 24.dp else dentro
+            val fondo = when {
+                qui && tenue -> MaterialTheme.colorScheme.surfaceContainerHigh
+                qui -> Salvia
+                tenue -> Color.Transparent
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            }
             Box(
-                Modifier.weight(if (qui) 1.3f else 1f).height(48.dp).clip(RoundedCornerShape(inizio, fine, fine, inizio))
-                    .background(if (qui) Salvia else MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .selectable(qui, role = Role.Tab) { onScegli(i) },
+                Modifier.weight(if (qui) 1.3f else 1f).height(48.dp).clip(RoundedCornerShape(inizio.coerceAtLeast(0.dp), fine.coerceAtLeast(0.dp), fine.coerceAtLeast(0.dp), inizio.coerceAtLeast(0.dp)))
+                    .background(fondo)
+                    .selectable(qui, role = Role.Tab) {
+                        if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onScegli(i)
+                    }.padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(voce, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (qui) Inchiostro else Crema, maxLines = 1) }
+            ) {
+                TestoTasto(voce, when { qui && tenue -> Salvia; qui -> Inchiostro; tenue -> MaterialTheme.colorScheme.onSurfaceVariant; else -> Crema }, 13.sp)
+            }
         }
     }
 }
 
-/** Come il riquadro, ma alto quanto lo spazio che ha: la foto prende quello che resta sopra il nome. */
+/** Un capo: la foto riempie la tessera e il nome sta sopra, in basso, su un velo scuro. */
 @Composable
-fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
-        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)))
+fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
+    Box(modifier.clip(RoundedCornerShape(24.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
+        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxSize())
         Text(
-            capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp,
-            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            capo.nome,
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().clearAndSetSemantics { }
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Inchiostro.copy(alpha = 0.55f), Inchiostro.copy(alpha = 0.85f))))
+                .padding(start = 10.dp, end = 10.dp, top = 26.dp, bottom = 10.dp),
+            fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = Crema,
+            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
+/** Testata delle pagine che si aprono sopra le sezioni: indietro, titolo e, a destra, i comandi. */
 @Composable
-fun Riquadro(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)) {
-        Foto(capo, m.archivio.foto(capo.id), Modifier.fillMaxWidth().aspectRatio(0.92f).clip(RoundedCornerShape(24.dp)))
-        Text(
-            capo.nome, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), fontSize = 12.sp, lineHeight = 15.sp,
-            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+fun TestataPagina(titolo: String, onIndietro: () -> Unit, comandi: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalIconButton(
+            onIndietro, Modifier.size(48.dp),
+            colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = Crema),
+        ) { Icon(painterResource(R.drawable.ic_indietro), "Indietro") }
+        Text(titolo, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        comandi()
     }
 }

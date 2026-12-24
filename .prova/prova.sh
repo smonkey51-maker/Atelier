@@ -9,6 +9,7 @@ metti .prova/out/guardaroba.json files/guardaroba.json
 for i in $(seq 1 12); do metti .prova/out/c$i.jpg files/foto/c$i.jpg; done
 adb shell run-as $P ls -l files files/foto
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell settings put global hide_error_dialogs 1 </dev/null
 adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
 read W H <<< "$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')"
 scatta(){ sleep 4; adb exec-out screencap -p > schermate/$1.png; }
@@ -25,7 +26,7 @@ premi "Nuovo look"; scatta 08-nuovo-look; indietro
 premi Analisi; scatta 09-utilizzo
 premi Colori; scatta 10-colori
 premi Stagioni; scatta 11-stagioni
-premi Insight; scatta 12-insight
+premi Numeri; scatta 12-insight
 premi Calendario; scatta 13-calendario
 adb shell wm size 1080x1920; adb shell wm density 480; adb shell settings put system font_scale 1.3; W=1080; H=1920; sleep 8
 premi "Più tardi"; scatta 14-piccolo-calendario
