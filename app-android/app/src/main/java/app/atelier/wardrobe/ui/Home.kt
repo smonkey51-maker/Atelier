@@ -23,7 +23,7 @@ import app.atelier.wardrobe.R
 import app.atelier.wardrobe.dati.Guardaroba
 
 /** Spazio da lasciare in fondo perché la barra flottante non copra niente. */
-val SottoBarra = 96.dp
+val SottoBarra = 84.dp
 
 private const val SITO_ESPORTA = "https://atelier-personal-wardrobe.vercel.app/esporta.html"
 

@@ -1,19 +1,12 @@
 package app.atelier.wardrobe.ui
 
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.foundation.text.TextAutoSize
-import android.os.Build
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.annotation.DrawableRes
@@ -107,65 +100,43 @@ fun TestoTasto(testo: String, colore: Color = Color.Unspecified, massimo: TextUn
     )
 }
 
-/** Quello che scorre sotto la barra, ridisegnato sfocato: il vetro smerigliato di Android 17. */
-class Vetro(val sotto: GraphicsLayer, val sfocato: GraphicsLayer)
-
-@Composable
-fun ricordaVetro(): Vetro {
-    val sotto = rememberGraphicsLayer()
-    val sfocato = rememberGraphicsLayer()
-    return remember { Vetro(sotto, sfocato) }
-}
-
-/** Da mettere sui contenuti: li disegna e ne tiene una copia per il vetro. */
-fun Modifier.sottoIlVetro(vetro: Vetro): Modifier = drawWithContent {
-    vetro.sotto.record { this@drawWithContent.drawContent() }
-    drawLayer(vetro.sotto)
-}
-
-/** Da mettere sulla barra. Prima di Android 12 la sfocatura non esiste: resta il fondo quasi pieno. */
-@Composable
-private fun Modifier.vetro(vetro: Vetro, tinta: Color): Modifier {
-    if (Build.VERSION.SDK_INT < 31) return background(tinta.copy(alpha = 0.97f))
-    var dove by remember { mutableStateOf(Offset.Zero) }
-    return onGloballyPositioned { dove = it.positionInRoot() }.drawBehind {
-        val raggio = 24.dp.toPx()
-        vetro.sfocato.renderEffect = BlurEffect(raggio, raggio, TileMode.Clamp)
-        vetro.sfocato.record { translate(-dove.x, -dove.y) { drawLayer(vetro.sotto) } }
-        drawLayer(vetro.sfocato)
-        drawRect(tinta.copy(alpha = 0.62f))
-    }
-}
-
 data class Voce(val nome: String, @DrawableRes val icona: Int)
 
-/** Barra flottante come sul sito: la voce scelta si allarga in una pillola crema con il suo nome. */
+/** Barra a pillola come in App Turni: compatta e al centro, la voce scelta si allarga con il suo nome. */
 @Composable
-fun Barra(voci: List<Voce>, scelta: Int, vetro: Vetro, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
+fun Barra(voci: List<Voce>, scelta: Int, modifier: Modifier = Modifier, onScegli: (Int) -> Unit) {
     val tocco = LocalHapticFeedback.current
-    Row(
-        modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(CircleShape).vetro(vetro, MaterialTheme.colorScheme.surfaceContainerHigh).border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
-            .padding(7.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        voci.forEachIndexed { i, voce ->
-            val qui = i == scelta
-            val fondo by animateColorAsState(if (qui) Crema else Color.Transparent, tween(220), label = "fondo")
-            val tinta by animateColorAsState(if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant, tween(220), label = "tinta")
-            Row(
-                Modifier.height(52.dp).clip(CircleShape).background(fondo).selectable(qui, role = Role.Tab) {
-                    if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    onScegli(i)
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.shadow(8.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(6.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            voci.forEachIndexed { i, voce ->
+                val qui = i == scelta
+                val fondo by animateColorAsState(if (qui) Crema else Color.Transparent, label = "fondo")
+                val tinta by animateColorAsState(if (qui) Inchiostro else MaterialTheme.colorScheme.onSurfaceVariant, label = "tinta")
+                val scala = remember { Animatable(1f) }
+                LaunchedEffect(qui) {
+                    if (qui) {
+                        scala.snapTo(1f)
+                        scala.animateTo(1.28f, spring(dampingRatio = 0.4f, stiffness = 600f))
+                        scala.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 400f))
+                    }
                 }
-                    // Una sola animazione, senza rimbalzo: la voce si allarga insieme al suo nome.
-                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
-                    .padding(horizontal = if (qui) 18.dp else 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(voce.icona), voce.nome, Modifier.size(22.dp), tint = tinta)
-                if (qui) Text(voce.nome, Modifier.padding(start = 6.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = tinta, maxLines = 1, softWrap = false)
+                Row(
+                    Modifier.then(if (qui) Modifier.weight(1f, fill = false) else Modifier).clip(CircleShape).background(fondo)
+                        .selectable(qui, role = Role.Tab) {
+                            if (!qui) tocco.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onScegli(i)
+                        }
+                        .semantics { contentDescription = voce.nome }
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .animateContentSize(spring(dampingRatio = 0.8f, stiffness = 400f)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(painterResource(voce.icona), null, Modifier.size(24.dp).graphicsLayer { scaleX = scala.value; scaleY = scala.value }, tint = tinta)
+                    if (qui) Text(voce.nome, Modifier.padding(start = 6.dp), color = tinta, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

@@ -106,13 +106,12 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
         sezione = 0
     }
     LaunchedEffect(pagina) { if (pagina != null) gesto = 0f }
-    val vetro = ricordaVetro()
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Si cambia sezione in dissolvenza. La testata fa parte di ogni sezione, così la copertina
         // non viene schiacciata mentre sparisce.
         AnimatedContent(
-            sezione, Modifier.fillMaxSize().sottoIlVetro(vetro).background(MaterialTheme.colorScheme.background),
+            sezione, Modifier.fillMaxSize(),
             transitionSpec = {
                 (fadeIn(sfuma) togetherWith fadeOut(sfuma)) using null
             },
@@ -138,7 +137,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
             }
         }
         val voce = when (sezione) { 0 -> 0; 4 -> 2; else -> 1 }
-        Barra(VOCI, voce, vetro, Modifier.align(Alignment.BottomCenter)) { sezione = when (it) { 0 -> 0; 2 -> 4; else -> ultima } }
+        Barra(VOCI, voce, Modifier.align(Alignment.BottomCenter)) { sezione = when (it) { 0 -> 0; 2 -> 4; else -> ultima } }
         AnimatedContent(
             pagina, Modifier.fillMaxSize(),
             transitionSpec = { ((slideInHorizontally(moto) { it / 4 } + fadeIn(sfuma)) togetherWith (slideOutHorizontally(moto) { it / 4 } + fadeOut(sfuma))) using null },
