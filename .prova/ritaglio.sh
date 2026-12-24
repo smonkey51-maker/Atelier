@@ -22,8 +22,8 @@ adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
 premi(){ python3 .prova/tocca.py "$1"; }
 scatta(){ sleep 3; adb exec-out screencap -p > schermate/$1.png; }
 sleep 20; premi "Più tardi"; scatta r0; premi Guardaroba; premi Maglione; premi Altro; premi "Togli lo sfondo"; scatta r1
-for k in 1 2 3 4 5; do sleep 50; adb logcat -d | grep -i "segmentation" | tail -1; adb shell am start -W -a android.settings.SETTINGS >/dev/null; adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; done
+for k in 1 2 3; do sleep 50; adb logcat -d | grep -i "segmentation" | tail -1; adb shell am start -W -a android.settings.SETTINGS >/dev/null; adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1; done
 sleep 30; premi "Più tardi"; premi Guardaroba; scatta r2; premi "Vedi tutti"; scatta r3
 adb shell input keyevent 4; premi Profilo; premi "Aggiungi il widget"; sleep 3; premi "Add to home screen"; adb shell input keyevent 3; sleep 12; scatta r4
-adb logcat -d | grep -iE "ZappDown|Mlkit|segmentation" | tail -30 > schermate/mlkit.txt
+adb logcat -d | grep -iE "ZappDown|Mlkit|segmentation|ComponentDisc|atelier" | tail -60 > schermate/mlkit.txt
 adb logcat -d -b crash > schermate/crash.txt
