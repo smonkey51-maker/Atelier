@@ -89,6 +89,8 @@ fun togliSfondoUnito(pixel: IntArray, larghezza: Int, altezza: Int): IntArray? {
     val soglia = min(34.0, max(15.0, scarto * 3))
 
     val grezza = BooleanArray(totale) { fondale.distanza(pixel, it) > soglia }
+    // Righe, piastrelle o assi arrivano fino al bordo: il fondale non è uniforme e resterebbero attorno al capo.
+    if (bordo.count { grezza[it] } > bordo.size * 0.02) return null
     // Via i puntini: un pixel resta se la maggior parte dei vicini è capo.
     val maschera = BooleanArray(totale)
     for (y in 2 until altezza - 2) for (x in 2 until larghezza - 2) {

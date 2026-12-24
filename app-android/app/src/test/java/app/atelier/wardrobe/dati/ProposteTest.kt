@@ -132,6 +132,7 @@ class ProposteTest {
         val capo = { x: Int, y: Int -> x in 60..140 && y in 60..180 }
         assertNull(togliSfondoUnito(foto({ _, y -> if (y / 10 % 2 == 0) 220 else 120 }, capo), 200, 240))
         assertNull(togliSfondoUnito(foto({ _, _ -> 220 }, { _, _ -> false }), 200, 240))
+        assertNull(togliSfondoUnito(foto({ _, y -> if (y % 40 in 0..2) 170 else 200 }, capo), 200, 240))
         assertNull(togliSfondoUnito(foto({ _, _ -> 220 }, { x, _ -> x in 60..140 }), 200, 240))
     }
 }
