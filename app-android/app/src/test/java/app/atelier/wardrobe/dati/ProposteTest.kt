@@ -110,4 +110,28 @@ class ProposteTest {
         assertEquals(Luogo("Padova", "Veneto, Italia", 45.4, 11.9), leggiLuoghi("""{"results":[{"name":"Padova","admin1":"Veneto","country":"Italia","latitude":45.4,"longitude":11.9}]}""").single())
         assertNotNull(leggiLuoghi("""{"generationtime_ms":1}"""))
     }
+
+    private fun foto(sfondo: (Int, Int) -> Int, capo: (Int, Int) -> Boolean) = IntArray(200 * 240) { i ->
+        val x = i % 200
+        val y = i / 200
+        val grigio = sfondo(x, y).coerceIn(0, 255)
+        (0xFF shl 24) or if (capo(x, y)) 0x203A60 else (grigio shl 16) or (grigio shl 8) or grigio
+    }
+
+    @Test fun togliePerfinoUnoSfondoSfumato() {
+        // Due scarpe su un muro che si scurisce, con un po' di grana.
+        val scarpe = { x: Int, y: Int -> y in 80..160 && (x in 30..80 || x in 110..160) }
+        val senza = togliSfondoUnito(foto({ x, y -> 230 - x / 5 - y / 6 + (x * 7 + y * 13) % 5 }, scarpe), 200, 240)!!
+        assertEquals(0, senza[10 * 200 + 10] ushr 24)
+        assertEquals(255, senza[120 * 200 + 50] ushr 24)
+        assertEquals(255, senza[120 * 200 + 130] ushr 24)
+        assertEquals(0, senza[120 * 200 + 95] ushr 24)
+    }
+
+    @Test fun lasciaStareGliSfondiDifficili() {
+        val capo = { x: Int, y: Int -> x in 60..140 && y in 60..180 }
+        assertNull(togliSfondoUnito(foto({ _, y -> if (y / 10 % 2 == 0) 220 else 120 }, capo), 200, 240))
+        assertNull(togliSfondoUnito(foto({ _, _ -> 220 }, { _, _ -> false }), 200, 240))
+        assertNull(togliSfondoUnito(foto({ _, _ -> 220 }, { x, _ -> x in 60..140 }), 200, 240))
+    }
 }

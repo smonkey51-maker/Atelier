@@ -36,4 +36,9 @@ class Preferenze(contesto: Context) {
         if (luogo == dove) previsioni = nuove
         return previsioni
     }
+
+    /** La versione dell'app con cui ML Kit è caduto: con quella non si riprova. */
+    var mlKitCaduto: Long
+        get() = p.getLong("mlkit_caduto", 0)
+        set(v) = p.edit { putLong("mlkit_caduto", v) }
 }

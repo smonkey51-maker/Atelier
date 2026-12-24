@@ -48,7 +48,7 @@ fun riquadroDelCapo(pixel: IntArray, larghezza: Int, altezza: Int): Riquadro? {
  * Toglie lo sfondo dalle foto dentro il telefono, con ML Kit. Il modello lo scarica Google Play Services
  * la prima volta; la foto originale non si tocca.
  */
-class Scontorno(contesto: Context) : AutoCloseable {
+class Scontorno(contesto: Context) {
     private val segmentatore = SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
     private val moduli = ModuleInstall.getClient(contesto)
 
@@ -70,17 +70,31 @@ class Scontorno(contesto: Context) : AutoCloseable {
         val corto = minOf(letta.width, letta.height)
         val origine = if (corto >= 512) letta else Bitmap.createScaledBitmap(letta, letta.width * 512 / corto, letta.height * 512 / corto, true)
         val capo = segmentatore.process(InputImage.fromBitmap(origine, 0)).attendi().foregroundBitmap ?: return false
-        val pixel = IntArray(capo.width * capo.height)
-        capo.getPixels(pixel, 0, capo.width, 0, 0, capo.width, capo.height)
-        val r = riquadroDelCapo(pixel, capo.width, capo.height) ?: return false
-        val temporaneo = File(destinazione.path + ".tmp")
-        temporaneo.outputStream().use {
-            @Suppress("DEPRECATION")
-            val formato = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
-            Bitmap.createBitmap(capo, r.x, r.y, r.larghezza, r.altezza).compress(formato, 90, it)
-        }
-        return temporaneo.renameTo(destinazione)
+        return salvaRitaglio(capo, destinazione)
     }
+}
 
-    override fun close() = segmentatore.close()
+/** Salva il capo stretto nel suo riquadro. Falso se non si distingue. */
+private fun salvaRitaglio(capo: Bitmap, destinazione: File): Boolean {
+    val pixel = IntArray(capo.width * capo.height)
+    capo.getPixels(pixel, 0, capo.width, 0, 0, capo.width, capo.height)
+    val r = riquadroDelCapo(pixel, capo.width, capo.height) ?: return false
+    val temporaneo = File(destinazione.path + ".tmp")
+    temporaneo.outputStream().use {
+        @Suppress("DEPRECATION")
+        val formato = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+        Bitmap.createBitmap(capo, r.x, r.y, r.larghezza, r.altezza).compress(formato, 90, it)
+    }
+    return temporaneo.renameTo(destinazione)
+}
+
+/** Senza ML Kit: [togliSfondoUnito] su una copia di lato al massimo 800. */
+fun ritagliaSfondoUnito(foto: File, destinazione: File): Boolean {
+    val letta = BitmapFactory.decodeFile(foto.path) ?: return false
+    val lungo = maxOf(letta.width, letta.height)
+    val copia = if (lungo <= 800) letta else Bitmap.createScaledBitmap(letta, letta.width * 800 / lungo, letta.height * 800 / lungo, true)
+    val pixel = IntArray(copia.width * copia.height)
+    copia.getPixels(pixel, 0, copia.width, 0, 0, copia.width, copia.height)
+    val senza = togliSfondoUnito(pixel, copia.width, copia.height) ?: return false
+    return salvaRitaglio(Bitmap.createBitmap(senza, copia.width, copia.height, Bitmap.Config.ARGB_8888), destinazione)
 }

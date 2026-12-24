@@ -15,7 +15,7 @@ import app.atelier.wardrobe.dati.Occasione
 import app.atelier.wardrobe.dati.Posto
 import app.atelier.wardrobe.dati.Preferenze
 import app.atelier.wardrobe.dati.Proposta
-import app.atelier.wardrobe.dati.Scontorno
+import app.atelier.wardrobe.dati.ritagliaSfondoUnito
 import app.atelier.wardrobe.dati.scriviBackup
 import app.atelier.wardrobe.dati.unisci
 import java.time.LocalDate
@@ -110,7 +110,7 @@ class Modellino(app: Application) : AndroidViewModel(app) {
         ultima.compareAndSet(azione, null)
     }
 
-    /** Una foto alla volta, finché ce ne sono. Senza modello o senza Play Services restano le foto originali. */
+    /** Una foto alla volta, finché ce ne sono. Se il capo non si distingue resta la foto originale. */
     private suspend fun ritagliaTutti() {
         val rimandati = mutableSetOf<String>()
         fun rimasti() = stato.value?.capi.orEmpty().filter {
@@ -118,39 +118,48 @@ class Modellino(app: Application) : AndroidViewModel(app) {
         }
         try {
             if (withContext(Dispatchers.IO) { rimasti() }.isEmpty()) return
-            withContext(Dispatchers.Default) {
-                Scontorno(getApplication()).use { scontorno ->
-                    if (!scontorno.pronto()) error("Il modello non c'è")
-                    while (true) {
-                        val capi = rimasti()
-                        statoRitagli.value = capi.size
-                        val capo = capi.firstOrNull() ?: break
-                        val riuscito = try {
-                            scontorno.ritaglia(archivio.foto(capo.id), archivio.ritaglio(capo.id))
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            // Un errore passeggero: si riprova alla prossima apertura, e dopo tre ci si ferma.
-                            rimandati += capo.id
-                            if (rimandati.size >= 3) break
-                            continue
-                        }
-                        if (capo.id == chiesto) {
-                            chiesto = null
-                            if (!riuscito) withContext(Dispatchers.Main) { avvisa("In questa foto non distinguo il capo dallo sfondo: tengo l'originale") }
-                        }
-                        segnaRitaglio(capo.id, if (riuscito) System.currentTimeMillis() else Capo.NON_RIUSCITO)
+            val app = getApplication<Application>()
+            val versione = app.packageManager.getPackageInfo(app.packageName, 0).longVersionCode
+            var google = if (preferenze.mlKitCaduto == versione) Esito.CADUTO else Esito.NON_PRONTO
+            val ritagliatore = if (google == Esito.CADUTO) null else Ritagliatore(app)
+            try {
+                ritagliatore?.let { google = it.prepara() }
+                while (true) {
+                    val capi = withContext(Dispatchers.IO) { rimasti() }
+                    statoRitagli.value = capi.size
+                    val capo = capi.firstOrNull() ?: break
+                    val foto = archivio.foto(capo.id)
+                    val destinazione = archivio.ritaglio(capo.id)
+                    var esito = if (google == Esito.RIUSCITO) ritagliatore!!.ritaglia(foto, destinazione) else google
+                    if (esito == Esito.CADUTO && google != Esito.CADUTO) {
+                        google = Esito.CADUTO
+                        preferenze.mlKitCaduto = versione
                     }
+                    // Quando Google non c'è o sbaglia resta il ritaglio del sito, che chiede uno sfondo uniforme.
+                    if (esito != Esito.RIUSCITO && esito != Esito.NON_DISTINTO) {
+                        val daSolo = withContext(Dispatchers.Default) { runCatching { ritagliaSfondoUnito(foto, destinazione) }.getOrDefault(false) }
+                        if (daSolo) esito = Esito.RIUSCITO
+                        else if (esito == Esito.CADUTO) esito = Esito.NON_DISTINTO
+                    }
+                    val riuscito = esito == Esito.RIUSCITO
+                    if (!riuscito && capo.id == chiesto) avvisa(
+                        if (esito == Esito.NON_DISTINTO) "In questa foto non distinguo il capo dallo sfondo: tengo l'originale"
+                        else "Ora non riesco a togliere lo sfondo: ci riprovo alla prossima apertura",
+                    )
+                    if (capo.id == chiesto) chiesto = null
+                    // Con il modello di Google ancora da scaricare vale la pena riprovare più avanti.
+                    if (riuscito || esito == Esito.NON_DISTINTO) segnaRitaglio(capo.id, if (riuscito) System.currentTimeMillis() else Capo.NON_RIUSCITO)
+                    else rimandati += capo.id
                 }
+            } finally {
+                ritagliatore?.chiudi()
             }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            // Senza modello o senza rete: ci si riprova da soli alla prossima apertura.
+            // Ci si riprova da soli alla prossima apertura.
         } finally {
             statoRitagli.value = 0
-            if (chiesto != null) avvisa("Ora non riesco a togliere lo sfondo: ci riprovo alla prossima apertura")
-            chiesto = null
         }
     }
 

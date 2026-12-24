@@ -27,6 +27,7 @@
         </activity>
         <!-- Il modello che toglie lo sfondo dalle foto lo tiene Google Play Services. -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment" />
+        <service android:name=".ServizioRitaglio" android:exported="false" android:process=":ritaglio" />
         <receiver android:name=".LookWidgetReceiver" android:exported="true" android:label="@string/widget_nome">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
