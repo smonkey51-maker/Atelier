@@ -1,6 +1,11 @@
 package app.atelier.wardrobe.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -108,17 +113,37 @@ private fun SceltaCitta(m: Modellino, attuale: Luogo?, onChiudi: () -> Unit) {
     )
 }
 
-/** La copertina: la campagna a tutto schermo, il titolo e, se ci sono capi, i look di oggi. */
+/**
+ * La copertina: la campagna a tutto schermo con il titolo. Scorrendo verso l'alto si arriva ai look di oggi
+ * (o, a guardaroba vuoto, al tasto per importare i capi).
+ */
 @Composable
-fun Home(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () -> Unit, onSalva: () -> Unit) {
-    val vuoto = g.capi.isEmpty()
+fun Home(
+    g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () -> Unit, onSalva: () -> Unit,
+    vaiAOggi: Boolean = false, onAOggi: () -> Unit = {},
+) {
+    val pagine = rememberPagerState { 2 }
+    val scope = rememberCoroutineScope()
+    // La scorciatoia «Oggi» e il widget saltano la copertina.
+    LaunchedEffect(vaiAOggi) {
+        if (vaiAOggi) {
+            pagine.scrollToPage(1)
+            onAOggi()
+        }
+    }
+    BackHandler(pagine.currentPage == 1) { scope.launch { pagine.animateScrollToPage(0) } }
     Box(Modifier.fillMaxSize()) {
         Image(painterResource(R.drawable.campagna), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
             Modifier.fillMaxSize().background(
-                if (vuoto) Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC10100E), 1f to Inchiostro)
-                else Brush.verticalGradient(0f to Color(0x66000000), 0.12f to Color.Transparent, 0.2f to Color(0x3310100E), 0.42f to Color(0xD910100E), 0.7f to Inchiostro),
+                Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC10100E), 1f to Inchiostro),
             ),
+        )
+        // Verso i look la foto si scurisce, seguendo il dito.
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = (pagine.currentPage + pagine.currentPageOffsetFraction).coerceIn(0f, 1f) }
+                .background(Brush.verticalGradient(0f to Color(0x33000000), 0.2f to Color(0x6610100E), 0.42f to Color(0xD910100E), 0.7f to Inchiostro)),
         )
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = SottoBarra)) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,8 +154,31 @@ fun Home(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onImporta: () ->
                 }
                 MenuProfilo(onImporta, onSalva)
             }
-            if (vuoto) Invito(onImporta) else Oggi(g, m, onCapo)
+            VerticalPager(pagine, Modifier.weight(1f).fillMaxWidth()) { p ->
+                Column(Modifier.fillMaxSize()) {
+                    when {
+                        p == 0 -> Titolo()
+                        vuoto(g) -> Invito(onImporta)
+                        else -> Oggi(g, m, onCapo)
+                    }
+                }
+            }
         }
+    }
+}
+
+private fun vuoto(g: Guardaroba) = g.capi.isEmpty()
+
+@Composable
+private fun ColumnScope.Titolo() {
+    Spacer(Modifier.weight(1f))
+    Column(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("IL TUO", fontSize = 14.sp, letterSpacing = 8.sp, color = Crema.copy(alpha = 0.85f))
+        Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
+        Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 22.sp, lineHeight = 27.sp, textAlign = TextAlign.Center, color = Crema)
     }
 }
 
@@ -175,15 +223,9 @@ private fun ColumnScope.Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Un
 @Composable
 private fun ColumnScope.Invito(onImporta: () -> Unit) {
     Spacer(Modifier.weight(1f))
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("IL TUO", fontSize = 13.sp, letterSpacing = 6.sp, color = Crema.copy(alpha = 0.85f))
-        Text("Guardaroba\nIntelligente", fontFamily = Cormorant, fontWeight = FontWeight.Medium, fontSize = 52.sp, lineHeight = 50.sp, textAlign = TextAlign.Center, color = Crema)
-        Text("Capi, look e consigli su misura, per ogni occasione.", fontFamily = Cormorant, fontStyle = FontStyle.Italic, fontSize = 20.sp, lineHeight = 24.sp, textAlign = TextAlign.Center, color = Crema)
-        Box(Modifier.padding(vertical = 4.dp).width(48.dp).height(2.dp).background(Oro))
-        Button(
-            onImporta,
-            Modifier.fillMaxWidth().height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
-        ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
-    }
+    Button(
+        onImporta,
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
+    ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
 }

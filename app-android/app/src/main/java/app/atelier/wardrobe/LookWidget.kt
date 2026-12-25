@@ -22,6 +22,8 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -134,7 +136,7 @@ private fun Contenuto(d: LookDiOggi) {
     val angoli = if (Build.VERSION.SDK_INT >= 31) GlanceModifier.cornerRadius(android.R.dimen.system_app_widget_background_radius) else GlanceModifier
     val inchiostro = ColorProvider(Inchiostro)
     Column(
-        GlanceModifier.fillMaxSize().then(angoli).background(Carta).padding(12.dp).clickable(actionStartActivity<MainActivity>()),
+        GlanceModifier.fillMaxSize().then(angoli).background(Carta).padding(12.dp).clickable(actionStartActivity<MainActivity>(actionParametersOf(ActionParameters.Key<String>("apri") to "oggi"))),
         horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (d.immagine != null) Box(GlanceModifier.defaultWeight().fillMaxWidth(), contentAlignment = Alignment.Center) {

@@ -83,12 +83,13 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
     val salva = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) m.esporta(it) }
     val salvaBackup = { salva.launch("atelier-backup-${LocalDate.now()}.zip") }
     val apri = { id: String -> pagina = "capo:$id" }
+    var vaiAOggi by rememberSaveable { mutableStateOf(false) }
     // Scorciatoie dell'icona.
     LaunchedEffect(scorciatoia) {
         when (scorciatoia) {
             "nuovo" -> { sezione = 1; pagina = "nuovo" }
             "look" -> { sezione = 2; pagina = null }
-            "oggi" -> { sezione = 0; pagina = null }
+            "oggi" -> { sezione = 0; pagina = null; vaiAOggi = true }
         }
         if (scorciatoia != null) consumata()
     }
@@ -129,7 +130,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
             label = "sezione",
         ) { s ->
             memoria.SaveableStateProvider(s) {
-                if (s == 0) Home(g, m, apri, apriZip, salvaBackup)
+                if (s == 0) Home(g, m, apri, apriZip, salvaBackup, vaiAOggi) { vaiAOggi = false }
                 else CompositionLocalProvider(
                     LocalProfilo provides { MenuProfilo(apriZip, salvaBackup) },
                     LocalSezioni provides if (s in 1..3) {
