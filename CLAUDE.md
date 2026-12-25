@@ -5,3 +5,4 @@ App Android nativa in `app-android/` (Kotlin, Jetpack Compose); nella radice c'Ã
 - Si risponde in italiano; anche i nomi nel codice sono in italiano.
 - Il repository Ã¨ pubblico: niente foto o dati personali.
 - Quando le modifiche sono finite e le prove passano, si uniscono in `main` e si pubblica la release senza chiedere (scelta del proprietario).
+- Ogni app deve potersi aggiornare da sola: all'apertura cerca la build nuova nelle Release, la scarica e la installa (vale anche per le app future).
