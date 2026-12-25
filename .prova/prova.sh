@@ -7,7 +7,7 @@ adb shell settings put global hide_error_dialogs 1 </dev/null
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS </dev/null
 scatta(){ sleep 5; adb exec-out screencap -p > uscita/$1.png </dev/null; }
 su_(){ adb shell input swipe 540 1700 540 500 250 </dev/null; }
-apri(){ adb shell am force-stop $P </dev/null; adb shell am start -W -n $P/.MainActivity "$@" </dev/null; sleep 15; }
+apri(){ adb shell am force-stop $P </dev/null; adb shell am start -W -n $P/.MainActivity "$@" </dev/null; sleep 15; adb shell input tap 524 1475 </dev/null; sleep 3; }
 apri; scatta 1-copertina-vuota; su_; scatta 2-importa
 cat > g.json <<'J'
 {"capi":[{"id":"a","categoria":"Camicie e T-shirt","tipo":"Camicia bianca"},{"id":"b","categoria":"Pantaloni e jeans","tipo":"Pantaloni neri"},{"id":"c","categoria":"Scarpe","tipo":"Mocassini neri"},{"id":"d","categoria":"Giacche e capispalla","tipo":"Bomber nero"},{"id":"e","categoria":"Maglieria","tipo":"Maglione bordeaux"}],"look":[]}
