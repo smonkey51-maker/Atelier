@@ -110,7 +110,8 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
                 "${it.tipo} ${it.colore} ${it.materiale}".contains(cerca.trim(), ignoreCase = true)
         }
     }
-    val vuoto = if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else "Nessun capo con questi filtri."
+    val daLavare = remember(g) { g.capi.count { it.inLavatrice } }
+    val vuoto = if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else if (stato == "In lavatrice" && daLavare == 0) "Niente in lavatrice." else "Nessun capo con questi filtri."
     val riga: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
     if (tutti) {
         LazyVerticalGrid(
@@ -139,7 +140,7 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             REPARTI.forEach { r -> Casella(r, reparto == r.categoria, Modifier.width(104.dp)) { reparto = if (reparto == r.categoria) null else r.categoria } }
         }
-        Unite(listOf("Disponibili", "Lavatrice", "Iconici", "Tutti"), STATI.indexOf(stato), tenue = true) { stato = STATI[it] }
+        Unite(listOf("Disponibili", if (daLavare > 0) "Lavatrice $daLavare" else "Lavatrice", "Iconici", "Tutti"), STATI.indexOf(stato), tenue = true) { stato = STATI[it] }
         if (visibili.isEmpty()) Text(vuoto, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val righe = if (maxHeight >= 340.dp) 2 else 1
@@ -151,6 +152,10 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
                         fila.forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight()) { onCapo(c.id) } }
                         repeat(3 - fila.size) { Spacer(Modifier.weight(1f)) }
                     }
+                }
+                // Conta tutto il bucato, anche i capi nascosti da reparto o ricerca: il tasto dice quanti sono.
+                if (stato == "In lavatrice") Button(m::tuttiPuliti, Modifier.fillMaxWidth().height(56.dp)) {
+                    TestoTasto(if (daLavare == 1) "Bucato fatto: 1 capo pulito" else "Bucato fatto: $daLavare capi puliti")
                 }
                 if (visibili.size > righe * 3) TextButton({ tutti = true }, Modifier.fillMaxWidth().height(48.dp)) { Text("Vedi tutti i ${visibili.size} capi  →") }
             }

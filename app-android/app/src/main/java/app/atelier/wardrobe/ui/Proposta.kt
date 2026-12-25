@@ -92,7 +92,7 @@ fun ColumnScope.ProposteDelGiorno(g: Guardaroba, m: Modellino, data: LocalDate, 
         val davanti = idee[pagine.currentPage.coerceIn(idee.indices)]
         val indossato = davanti.capi.all { data.toString() in it.indossato }
         Button({ m.indosso(davanti.capi.map { it.id }) }, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp), enabled = !indossato) {
-            TestoTasto(if (indossato) "Lo indossi oggi" else "Indosso questo")
+            TestoTasto(if (indossato) "Indossato oggi" else "Indosso questo")
         }
     }
 }
