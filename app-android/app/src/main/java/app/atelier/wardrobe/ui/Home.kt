@@ -101,7 +101,7 @@ private fun SceltaCitta(m: Modellino, attuale: Luogo?, onChiudi: () -> Unit) {
                 Campo(nome, "Città") { nome = it }
                 if (esito.isNotEmpty()) Text(esito, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 trovati.forEach { l ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { m.scegliLuogo(l); onChiudi() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Column(Modifier.fillMaxWidth().rimbalzo().clip(RoundedCornerShape(16.dp)).clickable { m.scegliLuogo(l); onChiudi() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Text(l.nome, fontWeight = FontWeight.SemiBold)
                         if (l.dettaglio.isNotEmpty()) Text(l.dettaglio, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

@@ -200,7 +200,7 @@ fun Unite(voci: List<String>, scelta: Int, modifier: Modifier = Modifier, tenue:
 /** Un capo: la foto riempie la tessera e il nome sta sopra, in basso, su un velo scuro. */
 @Composable
 fun Tessera(capo: Capo, m: Modellino, modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
-    Box(modifier.clip(RoundedCornerShape(24.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
+    Box(modifier.then(if (onClick != null) Modifier.rimbalzo() else Modifier).clip(RoundedCornerShape(24.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)) {
         val file = m.archivio.daMostrare(capo)
         if (file.extension == "webp") {
             Column(Modifier.fillMaxSize().background(Carta).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {

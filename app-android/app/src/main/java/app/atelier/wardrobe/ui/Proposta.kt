@@ -29,7 +29,7 @@ fun Composizione(capi: List<Capo>, m: Modellino, modifier: Modifier, posizioni: 
         if (posizioni.isEmpty() && maxWidth > maxHeight * 1.5f) Row(Modifier.fillMaxSize().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             capi.forEach { c ->
                 val file = m.archivio.daMostrare(c)
-                Foto(c, file, Modifier.weight(1f).fillMaxHeight().then(if (file.extension == "webp") Modifier else Modifier.clip(RoundedCornerShape(12.dp))).clickable { onCapo(c.id) })
+                Foto(c, file, Modifier.weight(1f).fillMaxHeight().rimbalzo().then(if (file.extension == "webp") Modifier else Modifier.clip(RoundedCornerShape(12.dp))).clickable { onCapo(c.id) })
             }
         } else BoxWithConstraints(Modifier.aspectRatio(FORMA_TELA)) {
             capi.forEach { c ->
