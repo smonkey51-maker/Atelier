@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,8 +56,6 @@ import app.atelier.wardrobe.dati.Guardaroba
 /** Spazio da lasciare in fondo perché la barra flottante non copra niente. */
 val SottoBarra = 84.dp
 
-private const val SITO_ESPORTA = "https://atelier-personal-wardrobe.vercel.app/esporta.html"
-
 /** Il menu del profilo sta accanto al titolo di ogni sezione. */
 val LocalProfilo = staticCompositionLocalOf<@Composable () -> Unit> { {} }
 
@@ -67,7 +64,6 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     var cerca by remember { mutableStateOf(false) }
     if (cerca) CercaAggiornamenti { cerca = false }
-    val browser = LocalUriHandler.current
     val contesto = LocalContext.current
     Box {
         IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_impostazioni), "Impostazioni", tint = Crema) }
@@ -76,7 +72,6 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
             DropdownMenuItem({ Text("Cerca aggiornamenti") }, { aperto = false; cerca = true })
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
             DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
-            DropdownMenuItem({ Text("Scarica i capi dal sito") }, { aperto = false; browser.openUri(SITO_ESPORTA) })
             val widget = remember { AppWidgetManager.getInstance(contesto) }
             if (widget.isRequestPinAppWidgetSupported) DropdownMenuItem({ Text("Aggiungi il widget") }, {
                 aperto = false

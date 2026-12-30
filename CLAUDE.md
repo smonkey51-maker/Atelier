@@ -1,6 +1,6 @@
 # Atelier
 
-App Android nativa in `app-android/` (Kotlin, Jetpack Compose); nella radice c'è la vecchia webapp.
+App Android nativa in `app-android/` (Kotlin, Jetpack Compose). È l'unica Atelier: non esistono più versioni web o APK che aprono un sito, e non vanno ricreate.
 
 - Si risponde in italiano; anche i nomi nel codice sono in italiano.
 - Il repository è pubblico: niente foto o dati personali.
