@@ -1,16 +1,8 @@
 package app.atelier.wardrobe
 
-import android.Manifest
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -96,23 +88,4 @@ fun AggiornamentoAutomatico(build: Long, installa: (Context) -> Unit) {
         },
         dismissButton = { TextButton({ chiuso = true }) { Text(if (inCorso) "Nascondi" else "Più tardi") } },
     )
-}
-
-/** Dopo l'installazione Android chiude l'app: questa notifica dice che è fatta e la riapre. */
-class DopoAggiornamento : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED || Build.VERSION.SDK_INT < 26) return
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val apri = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
-        val versione = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        val gestore = context.getSystemService(NotificationManager::class.java)
-        gestore.createNotificationChannel(NotificationChannel("aggiornata", "App aggiornata", NotificationManager.IMPORTANCE_DEFAULT))
-        gestore.notify(
-            77,
-            Notification.Builder(context, "aggiornata").setSmallIcon(R.drawable.ic_guardaroba)
-                .setContentTitle("Atelier è aggiornata").setContentText("Versione $versione installata. Tocca per aprire.")
-                .setContentIntent(PendingIntent.getActivity(context, 77, apri, PendingIntent.FLAG_IMMUTABLE))
-                .setAutoCancel(true).build(),
-        )
-    }
 }

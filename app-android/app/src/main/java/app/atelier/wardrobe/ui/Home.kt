@@ -1,5 +1,15 @@
 package app.atelier.wardrobe.ui
 
+import app.atelier.wardrobe.ultimaBuild
+import app.atelier.wardrobe.installa
+import app.atelier.wardrobe.NuovaBuild
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.AlertDialog
+import android.provider.Settings
+import android.net.Uri
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.pager.VerticalPager
@@ -55,11 +65,15 @@ val LocalProfilo = staticCompositionLocalOf<@Composable () -> Unit> { {} }
 @Composable
 fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
+    var cerca by remember { mutableStateOf(false) }
+    if (cerca) CercaAggiornamenti { cerca = false }
     val browser = LocalUriHandler.current
     val contesto = LocalContext.current
     Box {
-        IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_profilo), "Profilo", tint = Crema) }
+        IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_impostazioni), "Impostazioni", tint = Crema) }
         DropdownMenu(aperto, { aperto = false }) {
+            Text("Impostazioni", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
+            DropdownMenuItem({ Text("Cerca aggiornamenti") }, { aperto = false; cerca = true })
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
             DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
             DropdownMenuItem({ Text("Scarica i capi dal sito") }, { aperto = false; browser.openUri(SITO_ESPORTA) })
@@ -70,6 +84,51 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
             })
         }
     }
+}
+
+/** La ricerca chiesta a mano: risponde subito, e dice anche quando non c'è niente di nuovo. */
+@Composable
+private fun CercaAggiornamenti(onChiudi: () -> Unit) {
+    val contesto = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val installata = remember { contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode }
+    var cercata by remember { mutableStateOf<Result<NuovaBuild?>?>(null) }
+    var inCorso by remember { mutableStateOf(false) }
+    var errore by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { cercata = withContext(Dispatchers.IO) { runCatching { ultimaBuild(installata) } } }
+    val esito = cercata
+    val nuova = esito?.getOrNull()
+    AlertDialog(
+        onDismissRequest = onChiudi,
+        title = { Text("Aggiornamenti") },
+        text = {
+            Text(
+                when {
+                    errore != null -> errore!!
+                    inCorso -> "Scarico e installo: l’app si chiuderà da sola."
+                    esito == null -> "Cerco una versione nuova…"
+                    esito.isFailure -> "Non riesco a controllare: verifica la connessione."
+                    nuova != null -> "C’è la build ${nuova.numero}."
+                    else -> "Sei già all’ultima versione (build ${installata - 1000})."
+                },
+            )
+        },
+        confirmButton = {
+            if (nuova != null && !inCorso) TextButton({
+                if (!contesto.packageManager.canRequestPackageInstalls()) {
+                    contesto.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${contesto.packageName}")))
+                } else {
+                    inCorso = true
+                    errore = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { runCatching { installa(contesto.applicationContext, nuova) } }
+                            .onFailure { inCorso = false; errore = "Aggiornamento non riuscito. Riprova." }
+                    }
+                }
+            }) { Text("Aggiorna ora") }
+        },
+        dismissButton = { TextButton(onChiudi) { Text("Chiudi") } },
+    )
 }
 
 @Composable
@@ -136,14 +195,14 @@ fun Home(
         Image(painterResource(R.drawable.campagna), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC10100E), 1f to Inchiostro),
+                Brush.verticalGradient(0f to Color(0x66000000), 0.2f to Color.Transparent, 0.48f to Color.Transparent, 0.72f to Color(0xCC000000), 1f to Inchiostro),
             ),
         )
         // Verso i look la foto si scurisce, seguendo il dito.
         Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = (pagine.currentPage + pagine.currentPageOffsetFraction).coerceIn(0f, 1f) }
-                .background(Brush.verticalGradient(0f to Color(0x33000000), 0.2f to Color(0x6610100E), 0.42f to Color(0xD910100E), 0.7f to Inchiostro)),
+                .background(Brush.verticalGradient(0f to Color(0x33000000), 0.2f to Color(0x66000000), 0.42f to Color(0xD9000000), 0.7f to Inchiostro)),
         )
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = SottoBarra)) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -225,7 +284,7 @@ private fun ColumnScope.Invito(onImporta: () -> Unit) {
     Spacer(Modifier.weight(1f))
     Button(
         onImporta,
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(58.dp).background(Brush.verticalGradient(listOf(Color(0xFFF6ECDB), Color(0xFFE8D6BA))), CircleShape),
-        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Inchiostro),
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(58.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Inchiostro),
     ) { Text("Importa i tuoi capi   →", fontSize = 16.sp) }
 }

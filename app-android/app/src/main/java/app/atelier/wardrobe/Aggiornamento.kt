@@ -18,15 +18,18 @@ data class NuovaBuild(val numero: Int, val indirizzo: String)
 fun buildDaTag(tag: String): Int? = Regex("^build-(\\d+)$").find(tag)?.groupValues?.get(1)?.toIntOrNull()
 
 /** La Release più recente, se è più nuova di quella installata. Senza rete non dice nulla. Va chiamata fuori dal thread principale. */
-fun cercaAggiornamento(installata: Long): NuovaBuild? = runCatching {
+fun cercaAggiornamento(installata: Long): NuovaBuild? = runCatching { ultimaBuild(installata) }.getOrNull()
+
+/** Come sopra, ma se non si riesce a controllare lo dice con un errore. */
+fun ultimaBuild(installata: Long): NuovaBuild? {
     val c = URL(RELEASE).openConnection() as HttpURLConnection
     c.connectTimeout = 10_000
     c.readTimeout = 10_000
     val testo = c.inputStream.bufferedReader().use { it.readText() }
     val numero = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(testo)?.groupValues?.get(1)?.let(::buildDaTag) ?: return null
     if (1000 + numero <= installata) return null
-    NuovaBuild(numero, "https://github.com/smonkey51-maker/Atelier/releases/download/build-$numero/Atelier-$numero.apk")
-}.getOrNull()
+    return NuovaBuild(numero, "https://github.com/smonkey51-maker/Atelier/releases/download/build-$numero/Atelier-$numero.apk")
+}
 
 /** Scarica l'APK e lo passa all'installatore di Android. Va chiamata fuori dal thread principale. */
 fun installa(contesto: Context, nuova: NuovaBuild) {
@@ -61,7 +64,11 @@ class EsitoInstallazione : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val conferma = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                 else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                conferma?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                conferma?.let {
+                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    // Da chiusa l'app non può aprire finestre.
+                    if (Sottofondo.inPrimoPiano()) context.startActivity(it) else Sottofondo.chiediConferma(context, it)
+                }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> Toast.makeText(context, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Installazione non riuscita", Toast.LENGTH_LONG).show()

@@ -20,18 +20,19 @@ val Cormorant = FontFamily(Font(R.font.cormorant_500, FontWeight.Medium), Font(R
 val Crema = Color(0xFFF2EFE8)
 /** Il piano chiaro su cui si posano i capi senza sfondo. */
 val Carta = Color(0xFFEDE8DD)
-val Salvia = Color(0xFFB7C3A8)
+/** L’accento dei comandi scelti: bianco, come nelle altre app. */
+val Salvia = Color(0xFFF2F3F5)
 val Oro = Color(0xFFC5A066)
 /** L'oro per i segni sulla carta chiara, dove quello normale si vede poco. */
 val OroScuro = Color(0xFF8F6A2C)
-val Inchiostro = Color(0xFF1A1A18)
+val Inchiostro = Color(0xFF000000)
 
-// I colori del sito: fondo antracite caldo, testi crema, comandi in salvia.
+// Fondo nero, superfici antracite, testi crema e comandi bianchi.
 private val Colori = darkColorScheme(
-    primary = Salvia, onPrimary = Color(0xFF1C1F18), background = Inchiostro, onBackground = Crema,
-    surface = Inchiostro, onSurface = Crema, surfaceContainer = Color(0xFF242521), surfaceContainerHigh = Color(0xFF2B2C28),
-    surfaceContainerHighest = Color(0xFF2B2C28), surfaceVariant = Color(0xFF2B2C28), onSurfaceVariant = Color(0xFFA7A69C),
-    outline = Color(0xFF45463F), outlineVariant = Color(0xFF34352F), secondary = Oro,
+    primary = Salvia, onPrimary = Inchiostro, background = Inchiostro, onBackground = Crema,
+    surface = Inchiostro, onSurface = Crema, surfaceContainer = Color(0xFF141519), surfaceContainerHigh = Color(0xFF1D1F24),
+    surfaceContainerHighest = Color(0xFF23252B), surfaceVariant = Color(0xFF1D1F24), onSurfaceVariant = Color(0xFFA8ACB6),
+    outline = Color(0xFF3A3D45), outlineVariant = Color(0xFF2A2C33), secondary = Oro,
     secondaryContainer = Crema, onSecondaryContainer = Inchiostro,
 )
 

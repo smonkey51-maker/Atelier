@@ -1,8 +1,6 @@
 package app.atelier.wardrobe
 
-import android.Manifest
 import android.content.Intent
-import android.os.Build
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,10 +20,14 @@ class MainActivity : ComponentActivity() {
         // L'app è sempre scura, come il sito: icone di sistema chiare.
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        // Serve per dire che l'app si è aggiornata.
-        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        Sottofondo.pianifica(this)
         if (savedInstanceState == null) scorciatoia = intent?.getStringExtra("apri")
         setContent { Tema { Atelier(scorciatoia, { scorciatoia = null }) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Sottofondo.chiedi(this)
     }
 
     override fun onNewIntent(intent: Intent) {
