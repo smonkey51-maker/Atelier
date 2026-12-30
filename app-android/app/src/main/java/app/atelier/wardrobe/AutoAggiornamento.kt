@@ -55,7 +55,7 @@ fun AggiornamentoAutomatico(build: Long, installa: (Context) -> Unit) {
         scope.launch {
             withContext(Dispatchers.IO) { runCatching { installa(context.applicationContext) } }
                 .onSuccess { memoria(context).edit().putLong("tentata", build).apply() }
-                .onFailure { errore = it.message ?: "Aggiornamento non riuscito"; inCorso = false }
+                .onFailure { errore = it.motivo("Aggiornamento non riuscito"); inCorso = false }
         }
     }
 
