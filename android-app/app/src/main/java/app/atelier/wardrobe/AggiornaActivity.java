@@ -16,12 +16,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.core.content.FileProvider;
 
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -145,17 +143,7 @@ public class AggiornaActivity extends Activity {
         stato.setText("Scarico…");
         new Thread(() -> {
             try {
-                File dir = new File(getCacheDir(), "aggiornamenti");
-                dir.mkdirs();
-                File f = new File(dir, "Atelier.apk");
-                HttpURLConnection c = (HttpURLConnection) new URL(SITO + nomeApk).openConnection();
-                c.setConnectTimeout(10000);
-                c.setReadTimeout(30000);
-                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
-                    copia(in, out);
-                } finally {
-                    c.disconnect();
-                }
+                File f = Sottofondo.scarica(this, nomeApk);
                 scaricato = f;
                 runOnUiThread(this::installa);
             } catch (Exception e) {
@@ -168,12 +156,13 @@ public class AggiornaActivity extends Activity {
     }
 
     private void installa() {
-        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".aggiornamenti", scaricato);
-        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        stato.setText("Conferma l'installazione.");
         azione.setEnabled(true);
         azione.setText("Installa");
-        startActivity(i);
+        try {
+            Sottofondo.installa(getApplicationContext(), scaricato);
+            stato.setText("Installazione in corso…");
+        } catch (java.io.IOException e) {
+            stato.setText("Installazione non riuscita. Riprova.");
+        }
     }
 }
