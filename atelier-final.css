@@ -544,3 +544,18 @@ html body .v3-stage img, html body .v3-stage .ph, html body .v3-piece-img { widt
 
 /* Tema scuro nello stile delle altre app: fondo nero, schede antracite con un filo di bordo, comandi bianchi. */
 html:root[data-theme="dark"] { --bg: #000 !important; --surface: #141519 !important; --surface-2: #1f2026 !important; --text: #f2f3f5 !important; --muted: #a8acb6 !important; --rule: #2a2c33 !important; --accent: #f2f3f5 !important; --accent-rgb: 242,243,245 !important; --accent-ink: #101114 !important; --plate: #17181c !important; }
+
+/* Guardaroba di notte: comandi tondi, voci a pillola, riquadri arrotondati col filo di bordo. */
+html[data-theme="dark"] body #view-wardrobe .v2-add,
+html[data-theme="dark"] body #view-wardrobe #v2FilterBtn { border-radius: 999px !important; }
+html[data-theme="dark"] body #view-wardrobe #wardSearch { border-radius: 999px !important; border: 1px solid var(--rule) !important; padding-left: 18px !important; }
+html[data-theme="dark"] body #view-wardrobe .atelier-category { border-radius: 28px !important; background: #141519 !important; border: 1px solid var(--rule) !important; }
+html[data-theme="dark"] body #view-wardrobe .v3-piece { border-radius: 24px !important; border: 1px solid var(--rule) !important; overflow: hidden; }
+html[data-theme="dark"] body #view-wardrobe .v3-stage { border-radius: 20px !important; }
+html[data-theme="dark"] body #view-wardrobe .v3-segments { background: #141519; border: 1px solid var(--rule); border-radius: 999px; padding: 4px; }
+html[data-theme="dark"] body #view-wardrobe .v3-segments button[aria-pressed="true"],
+html[data-theme="dark"] body #view-wardrobe .v3-segments button.active,
+html[data-theme="dark"] body #view-wardrobe .v3-segments button.is-active { background: #f2f3f5 !important; color: #101114 !important; border-radius: 999px !important; }
+html[data-theme="dark"] body #view-wardrobe .v3-segments { gap: 4px !important; overflow-x: auto; }
+html[data-theme="dark"] body #view-wardrobe .v3-segments button { padding: 0 14px !important; flex: none; }
+html:root[data-theme="dark"] body .atelier-editorial-hero > button { background: #fff !important; color: #101114 !important; }
