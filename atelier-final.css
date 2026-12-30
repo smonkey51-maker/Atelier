@@ -559,3 +559,9 @@ html[data-theme="dark"] body #view-wardrobe .v3-segments button.is-active { back
 html[data-theme="dark"] body #view-wardrobe .v3-segments { gap: 4px !important; overflow-x: auto; }
 html[data-theme="dark"] body #view-wardrobe .v3-segments button { padding: 0 14px !important; flex: none; }
 html:root[data-theme="dark"] body .atelier-editorial-hero > button { background: #fff !important; color: #101114 !important; }
+
+/* Sul telefono la sfocatura delle barre fisse costa a ogni scorrimento, e sul nero non si vede nemmeno. */
+@media (pointer: coarse) {
+  html:root body .top, html:root body .top::before, html:root body .tabs, html:root body nav.tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+html:root[data-theme="dark"] body .top::before, html:root[data-theme="dark"] body nav.tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
