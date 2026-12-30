@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="PRADA ATELIER">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cormorant-garamond-latin-600-normal.woff2">
-  <link rel="stylesheet" href="/atelier.min.css?v=4">
+  <link rel="stylesheet" href="/atelier.min.css?v=9">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..600;1,400..500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
   <header class="top">
     <div class="top-inner">
       <span class="brand" aria-label="Prada Atelier">PRADA</span>
-      <button class="profile-btn" id="profileBtn" type="button" aria-label="Profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></button>
+      <button class="profile-btn" id="profileBtn" type="button" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <nav class="tabs" role="tablist" aria-label="Sezioni">
         <button class="tab" role="tab" data-tab="today" aria-selected="true"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="nav-text">Oggi</span></button>
         <button class="tab" role="tab" data-tab="wardrobe" aria-selected="false"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/></svg></span><span class="nav-text">Capi</span></button>
@@ -212,8 +212,8 @@
 
     <section id="view-profile" role="tabpanel" class="hidden" aria-labelledby="profileTitle">
       <div class="view-head">
-        <h1 id="profileTitle">Profilo Sartoriale</h1>
-        <p class="small">Misure, preferenze di fit e luoghi per il meteo.</p>
+        <h1 id="profileTitle">Impostazioni</h1>
+        <p class="small">Il tuo profilo, il meteo, la lingua e gli aggiornamenti.</p>
       </div>
       <div id="profileBody"></div>
     </section>
@@ -290,8 +290,8 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/atelier-extra.min.js?v=4" defer></script>
-  <script src="/atelier-core.min.js?v=4"></script>
+  <script src="/atelier-extra.min.js?v=9" defer></script>
+  <script src="/atelier-core.min.js?v=9"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
