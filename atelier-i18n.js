@@ -3,6 +3,7 @@
   'use strict';
   const KEY='atelier_language';
   const translations={
+    'Cerca aggiornamenti':'Check for updates','Impostazioni':'Settings','Il tuo profilo, il meteo, la lingua e gli aggiornamenti.':'Your profile, weather, language and updates.','Controlla se c’è una versione nuova.':'Check for a new version.',
     'Oggi':'Today','Settimana':'Week','Guardaroba':'Wardrobe','Aggiungi':'Add','Sezioni':'Sections',
     'Meteo e impegni':'Weather & plans','Il look di oggi':"Today's look",
     'Indosso questo':"Wear this",'Ispirazione':'Inspiration','Analisi':'Analysis','Utilizzo':'Usage','Colori':'Colours','Stagioni':'Seasons','Insight':'Insights','Dettagli':'Details','Abbinamenti':'Matches','Aggiungi un capo':'Add an item','Profilo e lingua':'Profile and language','Suggerimenti personalizzati':'Personalised suggestions','I più indossati':'Most worn','Capi da riscoprire':'Items to rediscover','Pioggia prevista: porta un ombrello.':'Rain expected: bring an umbrella.','Domani':'Tomorrow','Rigenera':'Regenerate','Sostituisci capo':'Swap item','Cerca un capo, colore, materiale…':'Search an item, colour, material…','Filtri':'Filters','Azzera':'Reset','Applica':'Apply','Oggi':'Today','Pianifica':'Plan','Profilo':'Profile','Capi':'Items','Disponibili':'Available','Alternativa':'Alternative','Stylist':'Stylist','Più formale':'More formal','Più casual':'More casual','Cambia scarpe':'Change shoes','Conferma outfit':'Confirm outfit','Indossa':'Wear','Duplica':'Duplicate','Cosa indosso oggi?':'What do I wear today?','Indossa questo look':'Wear this look','Cambia look':'Change look','Il look consigliato':'Your recommended look','In programma':'Coming up','Da rivedere':'Worth a second look','Agenda':'Agenda','Looks':'Looks','I miei look':'My looks','Statistiche':'Statistics','Crea look':'Create look','Aggiungi all\'agenda':'Add to agenda','Calendario non collegato':'Calendar not connected','Calendario':'Calendar','Il tuo':'Your','Intelligente':'Smart','Capi, look e consigli su misura, per ogni occasione.':'Items, looks and tailored advice for every occasion.','Esplora il guardaroba':'Explore your wardrobe','Il tuo armadio':'Your closet','Scorri i capi':'Browse items','Indica dove sei per avere capi adatti a temperatura e pioggia.':'Tell us where you are to get items suited to temperature and rain.','Nessun capo in lavatrice.':'No items in the wash.','LOOK DEL GIORNO':'LOOK OF THE DAY','Look del giorno':'Look of the day','Imposta la città per i consigli meteo.':'Set your city for weather advice.','Collezione':'Collection','Con fotografia':'With photo','Stagione definita':'Season set','Prossimo acquisto':'Next purchase','Completezza':'Completeness','Completa i dettagli dei capi per ricevere suggerimenti più precisi.':'Complete your items’ details to get more precise suggestions.','Un capospalla versatile può completare la collezione.':'A versatile jacket could complete the collection.','Il tuo profilo di stile':'Your style profile','Utilizzo, colori e stagioni':'Usage, colours and seasons','Calcolati sui capi e sugli utilizzi registrati.':'Calculated from your items and recorded uses.','Meteo di oggi':'Today’s weather','Da definire':'Not set','Altro look':'Another look','Il tuo look di oggi':"Today's look",'Aggiungi un capo':'Add an item','Importa da link':'Import from link','Aggiungi manualmente':'Add manually','Foto, link o inserimento manuale. Prima di salvare puoi rivedere tutti i dati.':'Photos, a link or manual entry. You can review all details before saving.','Lingua':'Language','Cerca nei capi…':'Search items…','Un\'altra idea':'Another idea','Cambia un capo':'Swap an item',
@@ -113,7 +114,7 @@
     'Giornata fresca: uno strato leggero sopra e una giacca a portata di mano.':'Cool day: a light layer on top and a jacket close at hand.',
     'Giornata ideale per uno strato leggero.':'A perfect day for a light layer.','Fa caldo: tessuti leggeri e traspiranti, niente capospalla.':'It’s hot: light, breathable fabrics, no outerwear.',
     'Pioggia probabile: capospalla e scarpe che non temono l’acqua.':'Rain likely: outerwear and shoes that can handle water.',
-    'Imposta la città nel Profilo Sartoriale: i suggerimenti seguiranno il clima.':'Set your city in the Tailoring Profile and suggestions will follow the weather.',
+    'Imposta la città nelle Impostazioni: i suggerimenti seguiranno il clima.':'Set your city in Settings and suggestions will follow the weather.',
     'Impegno di lavoro: il look privilegia una sartoria sobria e autorevole.':'Work plans: the look favours understated, authoritative tailoring.',
     'Stasera hai un impegno: tieni a portata un capo più curato.':'You have plans tonight: keep a more polished piece at hand.',
     'Sport in agenda: prepara a parte un cambio comodo.':'Sport on the agenda: pack a comfortable change of clothes.',
@@ -175,7 +176,7 @@
   const originals=new WeakMap();
   const originalAttrs=new WeakMap();
   let lang=localStorage.getItem(KEY)==='en'?'en':'it';
-  let busy=false,scheduled=false;
+  let busy=false,scheduled=false,observer=null;
   const ignoreParent=el=>!!el?.closest('script,style,textarea,option,[contenteditable],#wardrobe .v3-piece strong,#detailTitle,#lookName,#lookParts,#manualText,#inspoName,#weatherCity');
   // Gli attributi dei campi (segnaposto, etichette) si traducono anche dove il testo inserito non va toccato
   const ignoreAttrs=el=>!!el?.closest('script,style,[contenteditable],#wardrobe .v3-piece strong,#detailTitle');
@@ -220,10 +221,11 @@
         const iterator=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
         let n;while((n=iterator.nextNode())){if(n.nodeType===Node.TEXT_NODE)nodeText(n);else attrs(n);}
       }
-      document.documentElement.lang=lang;
+      if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
       const toggle=document.querySelector('#atelierLanguage');
-      if(toggle){toggle.innerHTML='<span'+(lang==='it'?' class="on"':'')+'>IT</span><span'+(lang==='en'?' class="on"':'')+'>EN</span>';toggle.setAttribute('aria-label',lang==='it'?'Switch to English':'Passa all’italiano');toggle.setAttribute('title',lang==='it'?'English':'Italiano');}
-    }finally{busy=false;}
+      // Il tasto si riscrive solo quando cambia la lingua: altrimenti il traduttore si richiama da solo a ogni fotogramma.
+      if(toggle&&toggle.dataset.lingua!==lang){toggle.dataset.lingua=lang;toggle.innerHTML='<span'+(lang==='it'?' class="on"':'')+'>IT</span><span'+(lang==='en'?' class="on"':'')+'>EN</span>';toggle.setAttribute('aria-label',lang==='it'?'Switch to English':'Passa all’italiano');toggle.setAttribute('title',lang==='it'?'English':'Italiano');}
+    }finally{observer?.takeRecords();busy=false;}
   }
   function schedule(){
     if(scheduled)return;scheduled=true;
@@ -239,7 +241,7 @@
       lang=lang==='it'?'en':'it';localStorage.setItem(KEY,lang);
       walk();document.dispatchEvent(new CustomEvent('atelier:languagechange',{detail:{language:lang}}));
     });
-    const observer=new MutationObserver(records=>{
+    observer=new MutationObserver(records=>{
       if(busy)return;
       if(records.some(r=>r.type==='childList'||r.type==='characterData'||(r.type==='attributes'&&attrNames.includes(r.attributeName))))schedule();
     });

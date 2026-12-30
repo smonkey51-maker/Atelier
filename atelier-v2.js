@@ -28,7 +28,7 @@
     if (!row) { row = document.createElement('p'); row.id = 'v2WxRow'; row.className = 'v2-wxrow'; q('h1', greet).after(row); }
     const w = wxLine();
     row.innerHTML = w ? w.ico + '<span>' + esc(w.text) + '</span>'
-      : '<span>' + esc(tr('Meteo non disponibile · imposta la città nel Profilo', 'Weather unavailable · set your city in Profile')) + '</span>';
+      : '<span>' + esc(tr('Meteo non disponibile · imposta la città nelle Impostazioni', 'Weather unavailable · set your city in Settings')) + '</span>';
   }
 
   async function decorateIdea() {
@@ -140,7 +140,7 @@
     const ids = sel.outfit.missing ? [] : sel.outfit.ids;
     const conf = isConfirmed(sel);
     let html = '';
-    if (allEvents === null) html += '<p class="v2-note">' + esc(tr('Calendario non collegato: gli impegni non sono inclusi. Collega Google dal Profilo.', 'Calendar not connected: events are not included. Connect Google from Profile.')) + '</p>';
+    if (allEvents === null) html += '<p class="v2-note">' + esc(tr('Calendario non collegato: gli impegni non sono inclusi. Collega Google dalle Impostazioni.', 'Calendar not connected: events are not included. Connect Google from Profile.')) + '</p>';
     html += '<div class="v2-cal" role="tablist" aria-label="' + esc(tr('Giorni', 'Days')) + '">' + list.map(p => {
       const d = new Date(p.key + 'T12:00:00');
       const dot = (allEvents !== null && p.events.length) || isConfirmed(p);

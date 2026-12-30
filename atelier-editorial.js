@@ -11,14 +11,14 @@ const make=(tab,label,icon)=>{const b=document.createElement('button');b.type='b
 const chart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V11h3v9M10.5 20V5h3v15M17 20v-8h3v8"/></svg>';
 const cal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>';
 const analysis=make('analysis','Analisi',chart);nav.querySelector('[data-tab="week"]')?.remove();nav.append(analysis);const calendar=make('week','Calendario',cal);nav.append(calendar);
-const profile=document.querySelector('#view-profile .view-head h1');if(profile)profile.textContent='Il tuo profilo di stile';
+const profile=document.querySelector('#view-profile .view-head h1');if(profile)profile.textContent='Impostazioni';
 const analytics=document.querySelector('#view-analysis .view-head h1');if(analytics)analytics.textContent='Analisi';
 const week=document.querySelector('#view-week .view-head h1');if(week)week.textContent='Calendario';
 const logo=document.querySelector('.brand');if(logo){logo.textContent='ATELIER';logo.setAttribute('aria-label','ATELIER')}
 const tabs=[...nav.querySelectorAll('.tab')];
 function update(){for(const b of tabs){const key=b.dataset.editorialTab||b.dataset.tab;const panel=document.getElementById('view-'+key);const active=!!panel&&!panel.classList.contains('hidden');b.setAttribute('aria-selected',String(active));} }
 const observer=new MutationObserver(update);for(const p of document.querySelectorAll('main > section[role="tabpanel"]'))observer.observe(p,{attributes:true,attributeFilter:['class']});update();
-const profileButton=document.getElementById('profileBtn');if(profileButton){profileButton.setAttribute('aria-label','Profilo di stile e account')}
+const profileButton=document.getElementById('profileBtn');if(profileButton){profileButton.setAttribute('aria-label','Impostazioni')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready()})();
 
@@ -38,8 +38,8 @@ document.documentElement.classList.add('atelier-reference-layout');
 const home=document.querySelector('.atelier-editorial-hero h2');if(home)home.innerHTML='<span class="hero-kicker">Il tuo</span>Guardaroba<br>Intelligente';
 const wardrobe=document.querySelector('#view-wardrobe .view-head h1');if(wardrobe)wardrobe.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent='Guardaroba '});
 const look=document.querySelector('#view-looks .view-head h1');if(look)look.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent='Look '});
-const profile=document.querySelector('#view-profile .view-head h1');if(profile)profile.textContent='Il tuo profilo di stile';
-const profileButton=document.querySelector('#profileBtn');if(profileButton)profileButton.setAttribute('title','Profilo di stile');
+const profile=document.querySelector('#view-profile .view-head h1');if(profile)profile.textContent='Impostazioni';
+const profileButton=document.querySelector('#profileBtn');if(profileButton)profileButton.setAttribute('title','Impostazioni');
 };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});else run()})();
 
 /* Counts are read from the actual IndexedDB collection, never mock values. */

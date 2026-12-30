@@ -142,7 +142,7 @@
       if (wxNow.rainy) out.push('Pioggia probabile: capospalla e scarpe che non temono l’acqua.');
       if (weather.tmax - weather.tmin >= 9) out.push('Escursione di ' + (weather.tmax - weather.tmin) + '°: vestiti a strati per la sera.');
     } else {
-      out.push('Imposta la città nel Profilo Sartoriale: i suggerimenti seguiranno il clima.');
+      out.push('Imposta la città nelle Impostazioni: i suggerimenti seguiranno il clima.');
     }
     const tags = (typeof lastTags !== 'undefined' ? lastTags : []).map(t => t.tag);
     if (tags.includes('lavoro')) out.push('Impegno di lavoro: il look privilegia una sartoria sobria e autorevole.');

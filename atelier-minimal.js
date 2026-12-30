@@ -65,7 +65,17 @@
     stat.className = 'studio-card'; stat.id = 'statCard';
     stat.innerHTML = '<h2>Statistiche</h2><button type="button" class="studio-link" data-v2-go="analysis"><span><b>Utilizzo, colori e stagioni</b><small>Calcolati sui capi e sugli utilizzi registrati.</small></span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
     body.prepend(stat);
+    if (/Android/i.test(navigator.userAgent)) body.append(appCard());
     sync();
+  }
+  /* Apre la schermata di aggiornamento dell'app Android; dove l'app non c'è (o è vecchia) scarica l'APK. */
+  function appCard() {
+    const card = document.createElement('section');
+    card.className = 'studio-card'; card.id = 'appCard';
+    const apk = encodeURIComponent(location.origin + '/app/Atelier.apk');
+    card.innerHTML = '<h2>App</h2><a class="studio-link" style="text-decoration:none;color:inherit" href="intent://aggiorna#Intent;scheme=atelier;package=app.atelier.wardrobe;S.browser_fallback_url=' + apk + ';end"><span><b>Cerca aggiornamenti</b><small>Controlla se c’è una versione nuova.</small></span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>';
+    card.querySelector('a').addEventListener('click', () => { navigator.serviceWorker?.getRegistration().then(r => r?.update()); });
+    return card;
   }
   function sync() {
     const cur = window.atelierLanguage?.() || 'it';
