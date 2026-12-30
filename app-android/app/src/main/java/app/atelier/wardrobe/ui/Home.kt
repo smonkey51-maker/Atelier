@@ -1,5 +1,7 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.text.TextAutoSize
 import app.atelier.wardrobe.ultimaBuild
 import app.atelier.wardrobe.installa
 import app.atelier.wardrobe.NuovaBuild
@@ -203,7 +205,11 @@ fun Home(
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Filetto()
-                    Text("ATELIER", Modifier.padding(start = 16.dp, end = 6.dp), fontFamily = Cormorant, fontSize = 30.sp, letterSpacing = 10.sp, color = Color.White, maxLines = 1)
+                    // Sugli schermi stretti il nome si rimpicciolisce invece di perdere lettere.
+                    Text(
+                        "ATELIER", Modifier.weight(1f, fill = false).padding(start = 16.dp, end = 6.dp), fontFamily = Cormorant, letterSpacing = 0.33.em, color = Color.White,
+                        maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 30.sp, stepSize = 1.sp),
+                    )
                     Filetto()
                 }
                 MenuProfilo(onImporta, onSalva)
