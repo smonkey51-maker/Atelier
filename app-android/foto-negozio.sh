@@ -25,7 +25,8 @@ for n in E.parse("ui.xml").iter("node"):
     if sys.argv[1] in (n.get("text"), n.get("content-desc")):
         a,b,c,d=map(int,re.findall(r"\d+",n.get("bounds"))); print((a+c)//2,(b+d)//2); break
 ' "$1")
-  test -n "$punto" && adb shell input tap $punto
+  if test -n "$punto"; then adb shell input tap $punto
+  else echo "Non trovo: $1"; grep -oE '(text|content-desc)="[^"]+"' ui.xml || true; fi
 }
 adb shell am start -W -n $app/.MainActivity
 sleep 20
