@@ -33,6 +33,21 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // Per il Play Store: come la release, ma senza l'aggiornamento da sé (vedi src/play).
+        play {
+            initWith release
+            matchingFallbacks = ['release']
+        }
+    }
+
+    // L'aggiornamento dal sito c'è in tutte le build tranne quella del Play Store.
+    sourceSets {
+        ['debug', 'release'].each { nome ->
+            getByName(nome) {
+                java.directories.add('src/diretta/java')
+                res.directories.add('src/diretta/res')
+            }
+        }
     }
 
     // Controllo statico: risorse inutilizzate e problemi gravi fanno fallire la verifica.

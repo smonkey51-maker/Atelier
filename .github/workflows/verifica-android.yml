@@ -18,6 +18,16 @@ jobs:
       - name: Compila e controlla
         working-directory: android-app
         run: ./gradlew lintDebug assembleRelease --no-daemon --stacktrace
+      - name: Variante del Play Store
+        working-directory: android-app
+        run: |
+          ./gradlew lintPlay bundlePlay --no-daemon --stacktrace
+          manifest=$(find app/build/intermediates/merged_manifests/play -name AndroidManifest.xml | head -1)
+          test -n "$manifest"
+          if grep -E "REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT|REQUEST_IGNORE_BATTERY|AggiornaActivity|Sottofondo" "$manifest"; then
+            echo "::error::La variante per Play contiene qualcosa che Play non accetta"
+            exit 1
+          fi
       - name: Rapporto del controllo statico
         if: failure()
         run: cat android-app/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true

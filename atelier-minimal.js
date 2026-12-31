@@ -65,7 +65,9 @@
     stat.className = 'studio-card'; stat.id = 'statCard';
     stat.innerHTML = '<h2>Statistiche</h2><button type="button" class="studio-link" data-v2-go="analysis"><span><b>Utilizzo, colori e stagioni</b><small>Calcolati sui capi e sugli utilizzi registrati.</small></span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
     body.prepend(stat);
-    if (/Android/i.test(navigator.userAgent)) body.append(appCard());
+    // L'app del Play Store apre il sito con ?canale=play: lì gli aggiornamenti li fa Play.
+    if (new URLSearchParams(location.search).get('canale') === 'play') sessionStorage.setItem('atelierCanale', 'play');
+    if (/Android/i.test(navigator.userAgent) && sessionStorage.getItem('atelierCanale') !== 'play') body.append(appCard());
     sync();
   }
   /* Apre la schermata di aggiornamento dell'app Android; dove l'app non c'è (o è vecchia) scarica l'APK. */
