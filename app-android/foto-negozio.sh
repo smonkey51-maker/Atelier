@@ -2,6 +2,7 @@
 # Foto per la scheda del Play Store: app di prova con un guardaroba di esempio.
 set -e
 app=app.atelier.wardrobe
+adb shell settings put global hide_error_dialogs 1
 adb install app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $app android.permission.POST_NOTIFICATIONS
 adb shell dumpsys deviceidle whitelist +$app
