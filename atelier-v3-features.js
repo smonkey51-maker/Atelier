@@ -285,7 +285,7 @@
       if(file){
         const dt=new DataTransfer();dt.items.add(file);
         $('#photos').files=dt.files;$('#photos').dispatchEvent(new Event('change'));
-        await prepare(false);
+        await prepare();
       }else $('#noPhoto').click();
       const draft=drafts.filter(Boolean).at(-1);
       if(draft){

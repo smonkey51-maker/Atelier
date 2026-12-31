@@ -14,7 +14,7 @@
     q('.view-head', view).after(seg);
     const panel = document.createElement('section');
     panel.id = 'v2Inspo'; panel.hidden = true;
-    panel.innerHTML = '<p class="v2-hint">' + tr('Indica uno stile o una persona: ATELIER compone un outfit con i tuoi capi disponibili.', 'Name a style or a person: ATELIER builds an outfit from your available items.') + '</p>';
+    panel.innerHTML = '<p class="v2-hint">' + tr('Scrivi il nome di una persona per vedere le foto dei suoi look.', 'Type a name to see photos of their looks.') + '</p>';
     seg.after(panel);
     const manual = q('.v3-inspiration .manual') || q('#inspoForm')?.closest('.manual');
     if (manual) panel.append(manual);
@@ -24,16 +24,6 @@
       const inspo = b.dataset.lseg === 'inspo';
       panel.hidden = !inspo;
       view.classList.toggle('is-inspo', inspo);
-    });
-    // il risultato dell'ispirazione compare in Oggi
-    q('#inspoForm')?.addEventListener('submit', () => {
-      const before = typeof idea !== 'undefined' && idea ? idea.title : null;
-      let n = 0;
-      const t = setInterval(() => {
-        n++;
-        if (typeof idea !== 'undefined' && idea && idea.person && idea.title !== before) { clearInterval(t); showTab('today'); }
-        if (n > 80) clearInterval(t);
-      }, 500);
     });
   }
 

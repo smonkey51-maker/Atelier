@@ -403,75 +403,12 @@ async function renderAll() {
   renderLooks(looks, garments);
   if (typeof renderPlans === 'function') renderPlans(garments);
   revealImages();
-  scheduleIllustrations();
 }
 
-/* ---------- Immagini illustrative per i capi senza foto ---------- */
+/* ---------- Valori salvati sul dispositivo ---------- */
 
-// L'AI crea una foto prodotto «standard» dalla descrizione (es. camicia zebrata); la tua foto la sostituisce sempre.
-// Limite giornaliero per non consumare troppo credito; un errore su un capo si riprova dopo un giorno.
-const ILLUSTRATE_DAILY = 30;
-let illustrating = false, illustrateTimer = null, illustrateOff = false, illustrateWarned = false;
-const illustrateError = () => { const e = readJson('atelier_illustrate_err', null); return e && Date.now() - e.at < 864e5 ? e.text : ''; };
-
-// Il motivo per cui l'immagine AI non è stata creata resta visibile nella scheda del capo, e lo si dice una volta
-function illustrateFailed(text) {
-  writeJson('atelier_illustrate_err', { text, at: Date.now() });
-  if (!illustrateWarned) { illustrateWarned = true; toast(text); }
-}
-
-function scheduleIllustrations() {
-  clearTimeout(illustrateTimer);
-  illustrateTimer = setTimeout(illustrateMissing, 2000);
-}
-
-async function illustrateMissing() {
-  if (illustrating || illustrateOff || localStorage.getItem('atelier_ai_illustrate') === '0' || !window.atelierToken?.() || !window.atelierSynced?.() || !navigator.onLine) return;
-  illustrating = true;
-  let made = 0;
-  try {
-    const withPhoto = new Set((await all('photos')).map(p => p.id));
-    const fails = readJson('atelier_illustrate_fail', {});
-    const day = todayStr();
-    const quota = readJson('atelier_illustrate_quota', {});
-    let used = quota.day === day ? quota.n : 0;
-    const todo = (await all()).filter(g => (!withPhoto.has(g.id) || g.fotoDaRigenerare || (g.fotoIllustrativa && g.fotoIllustrativaVersion !== 'prada-editorial-1')) && known(g.tipo) && Date.now() - (fails[g.id] || 0) > 864e5);
-    for (const g of todo) {
-      if (used >= ILLUSTRATE_DAILY) break;
-      const r = await fetch('/api/illustrate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.atelierToken?.() },
-        body: JSON.stringify({ tipo: g.tipo, categoria: catOf(g), colore: g.colore, materiale: g.materiale, texture: g.texture, vestibilita: known(g.vestibilita) || readJson('atelier_profile', {}).fit || '' })
-      });
-      writeJson('atelier_illustrate_quota', { day, n: ++used });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 503) { illustrateOff = true; illustrateFailed(j.error || 'Servizio immagini non configurato.'); break; }
-      if (r.status === 401) { illustrateFailed(j.error || 'Accedi di nuovo con Google per creare le immagini.'); break; }
-      if (!r.ok || !j.image) {
-        fails[g.id] = Date.now();
-        writeJson('atelier_illustrate_fail', fails);
-        illustrateFailed(j.error || 'Immagine non creata: servizio non raggiungibile.');
-        continue;
-      }
-      localStorage.removeItem('atelier_illustrate_err');
-      // Nel frattempo potrebbe essere arrivata una foto vera o il capo potrebbe essere stato rimosso
-      const now = (await all()).find(x => x.id === g.id);
-      const hasPhoto = (await all('photos')).some(p => p.id === g.id);
-      if (!now || (hasPhoto && !now.fotoIllustrativa)) continue;
-      const blob = await (await fetch(j.image)).blob();
-      await put({ id: g.id, blob: await photo(new File([blob], 'illustrazione.jpg', { type: 'image/jpeg' })), at: Date.now() }, 'photos');
-      await update('garments', g.id, { fotoIllustrativa: true, fotoIllustrativaVersion: 'prada-editorial-1', fotoDaRigenerare: undefined });
-      forgetPhoto(g.id);
-      made++;
-    }
-  } catch { /* si riprova al prossimo aggiornamento */ } finally {
-    illustrating = false;
-  }
-  if (!made) return;
-  await renderAll();
-  toast(made === 1 ? 'Creata l’immagine di 1 capo senza foto' : 'Create le immagini di ' + made + ' capi senza foto');
-  await window.atelierDriveSync?.();
-}
+const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage non disponibile */ } };
 
 /* ---------- Guardaroba ---------- */
 
@@ -535,10 +472,7 @@ async function openDetail(id) {
   rows.push(['Indossato', wornText(item)]);
   if (item.fotoIllustrativa && real) rows.push(['Foto', 'Illustrativa, creata dalla descrizione']);
   else if (!real) {
-    rows.push(['Foto', window.atelierToken?.() ? (illustrateError() || 'Disegno provvisorio: l’immagine AI è in arrivo') : 'Disegno provvisorio: accedi con Google per l’immagine AI']);
-    // Aprire la scheda fa ripartire subito un tentativo che era fallito
-    const fails = readJson('atelier_illustrate_fail', {});
-    if (fails[id]) { delete fails[id]; writeJson('atelier_illustrate_fail', fails); scheduleIllustrations(); }
+    rows.push(['Foto', 'Disegno provvisorio: aggiungi una tua foto']);
   }
   rows.push(['Cura', CARE_NAMES[careKind(item)] + ' · ' + wearsSinceCare(item) + '/' + careLimit(item) + ' utilizzi']);
   if (washing(item)) rows.unshift(['Stato', careLabel(item)]);
@@ -1262,166 +1196,13 @@ $('#manualForm').onsubmit = async e => {
   $('#manualText').value = '';
 };
 
-async function requestInspiration(person, riferimento = '') {
-  const out = $('#inspoStatus');
-  if (!person) return;
-  if (!window.atelierToken?.()) { out.textContent = "Accedi con Google per usare l'ispirazione di stile."; return; }
-  const garments = (await all()).filter(g => !washing(g));
-  if (garments.length < 3) { out.textContent = 'Servono almeno tre capi lavati.'; return; }
-  $('#inspoBtn').disabled = true;
-  out.textContent = 'Sto componendo un outfit con i tuoi capi…';
-  try {
-    const r = await fetch('/api/inspire', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.atelierToken() },
-      body: JSON.stringify({
-        person,
-        ...(riferimento ? { riferimento } : {}),
-        garments: garments.map(g => ({ id: g.id, categoria: catOf(g), tipo: g.tipo, colore: g.colore, materiale: g.materiale, stagione: g.stagione, occasioni: g.occasioni })),
-        contesto: { occasioni: lastTags.map(t => t.tag), stile: STYLE_NAME[dayStyle(lastTags)] || '', meteo: weather ? wxText(weather) : '' }
-      })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Error(data.error || 'Errore ' + r.status);
-    idea = { title: 'Ispirato a ' + person, ids: data.ids, why: data.motivo, person, key: lastKey };
-    out.textContent = '';
-    await renderAll();
-  } catch (err) {
-    out.textContent = err instanceof TypeError ? 'Nessuna connessione.' : err.message;
-  } finally {
-    $('#inspoBtn').disabled = false;
-  }
-}
-
+// Nessuna AI: di una persona si aprono le foto di riferimento in una ricerca di immagini.
 $('#inspoForm').onsubmit = e => {
   e.preventDefault();
-  requestInspiration($('#inspoName').value.trim());
-};
-
-/* ---------- Look reali delle celebrità: ricerca sul web con l'AI ---------- */
-
-const CELEB_TTL = 24 * 60 * 60 * 1000;
-const CELEB_DAILY_MAX = 15; // ogni ricerca usa credito OpenAI
-let celeb = null;           // { persona, look, fonti, photo }
-
-const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage non disponibile */ } };
-const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
-
-const celebSearchesToday = () => { const q = readJson('atelier_celeb_n', {}); return q.date === todayStr() ? q.n : 0; };
-
-// Ritratto da Wikipedia (licenze chiare): serve da accesso ai look, non è la foto dell'outfit
-async function celebPhoto(name) {
-  for (const lang of ['it', 'en']) {
-    try {
-      const r = await fetch('https://' + lang + '.wikipedia.org/w/api.php?' + new URLSearchParams({
-        action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: name, gsrlimit: '1',
-        prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '480'
-      }));
-      const page = Object.values((await r.json()).query?.pages || {})[0];
-      const src = page?.thumbnail?.source;
-      if (src && src.startsWith('https://upload.wikimedia.org/')) {
-        return { src, title: page.title, page: 'https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_')) };
-      }
-    } catch { /* provo la lingua successiva */ }
-  }
-  return null;
-}
-
-function renderCeleb() {
-  const box = $('#celeb');
-  box.classList.toggle('hidden', !celeb);
-  if (!celeb) { box.innerHTML = ''; return; }
-  const n = celeb.look.length;
-  const initials = celeb.persona.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-  box.innerHTML =
-    '<button type="button" class="celeb-photo" data-celeb-open aria-label="Apri i look di ' + esc(celeb.persona) + '">' +
-    (celeb.photo ? '<img src="' + esc(celeb.photo.src) + '" alt="Foto di ' + esc(celeb.persona) + '" referrerpolicy="no-referrer">' : '<span>' + esc(initials) + '</span>') + '</button>' +
-    '<div><strong>' + esc(celeb.persona) + '</strong><p class="small">' + n + (n === 1 ? ' look trovato' : ' look trovati') + '. Tocca la foto per vedere i componenti.</p>' +
-    (celeb.photo ? '<p class="small">Foto: <a href="' + esc(celeb.photo.page) + '" target="_blank" rel="noopener noreferrer">Wikipedia</a></p>' : '') + '</div>';
-}
-
-async function openCeleb() {
-  if (!celeb) return;
-  const garments = await all();
-  $('#celebTitle').textContent = celeb.persona;
-  $('#celebBody').innerHTML = celeb.look.map((l, i) => {
-    const meta = [l.occasione, l.data].filter(Boolean).join(', ');
-    return '<details class="celeb-look"' + (i === 0 ? ' open' : '') + '><summary>' + esc(l.titolo || 'Look ' + (i + 1)) + (meta ? ' <span class="small">' + esc(meta) + '</span>' : '') + '</summary>' +
-      (l.descrizione ? '<p>' + esc(l.descrizione) + '</p>' : '') +
-      '<ul class="parts">' + l.componenti.map(c => {
-        const mine = findSimilar(c.capo, garments);
-        const b = c.budget || {};
-        const shop = [b.negozio, b.prezzo].filter(Boolean).join(', ');
-        return '<li><div><strong>' + esc(c.capo) + '</strong>' + (c.marca ? ' · ' + esc(c.marca) : ' · <span class="small">marca non indicata</span>') +
-          (c.dettaglio ? '<div class="small">' + esc(c.dettaglio) + '</div>' : '') + '</div>' +
-          (b.descrizione ? '<div class="budget"><span class="small">Versione accessibile</span> ' + esc(b.descrizione) + (shop ? ' <span class="small">(' + esc(shop) + ')</span>' : '') + '</div>' : '') +
-          (mine ? '<div class="small mine">Simile nel tuo guardaroba: ' + esc(mine.tipo) + '</div>' : '') + '</li>';
-      }).join('') + '</ul>' +
-      '<button type="button" class="btn secondary" data-celeb-compose="' + i + '">Componi con i miei capi</button></details>';
-  }).join('') +
-    (celeb.fonti?.length ? '<h3 class="cat-sm">Fonti</h3><ul class="sources">' + celeb.fonti.map(f => '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.titolo || hostOf(f.url)) + '</a></li>').join('') + '</ul>' : '') +
-    '<p class="small">Informazioni raccolte dal web con l\'AI: possono essere incomplete o imprecise. Prezzi indicativi. Le foto degli outfit si vedono nelle fonti.</p>';
-  $('#celebDialog').showModal();
-}
-
-$('#celebBtn').onclick = async () => {
   const person = $('#inspoName').value.trim();
-  const out = $('#inspoStatus');
-  if (!person) { out.textContent = 'Scrivi il nome di una persona.'; return; }
-  if (!window.atelierToken?.()) { out.textContent = 'Accedi con Google per cercare i look.'; return; }
-
-  const key = norm(person);
-  const cache = readJson('atelier_celeb', {});
-  if (cache[key] && Date.now() - cache[key].at < CELEB_TTL) {
-    celeb = cache[key].data;
-    out.textContent = '';
-    renderCeleb();
-    return;
-  }
-  if (celebSearchesToday() >= CELEB_DAILY_MAX) {
-    out.textContent = 'Hai raggiunto il limite di ' + CELEB_DAILY_MAX + ' ricerche per oggi: ogni ricerca usa credito OpenAI.';
-    return;
-  }
-
-  $('#celebBtn').disabled = true;
-  out.textContent = 'Cerco i suoi look sul web: può richiedere fino a un minuto…';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 58000);
-  try {
-    const r = await fetch('/api/celebrity', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.atelierToken() },
-      body: JSON.stringify({ person }),
-      signal: ctl.signal
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Error(data.error || 'Errore ' + r.status);
-    writeJson('atelier_celeb_n', { date: todayStr(), n: celebSearchesToday() + 1 });
-    data.photo = await celebPhoto(data.persona);
-    celeb = data;
-    const recent = Object.entries({ ...cache, [key]: { at: Date.now(), data } }).sort((x, y) => y[1].at - x[1].at).slice(0, 10);
-    writeJson('atelier_celeb', Object.fromEntries(recent));
-    out.textContent = '';
-    renderCeleb();
-  } catch (err) {
-    out.textContent = err.name === 'AbortError' ? 'La ricerca ha impiegato troppo tempo: riprova.' : err instanceof TypeError ? 'Nessuna connessione.' : err.message;
-  } finally {
-    clearTimeout(timer);
-    $('#celebBtn').disabled = false;
-  }
+  if (!person) { $('#inspoStatus').textContent = 'Scrivi il nome di una persona.'; return; }
+  window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(person + ' outfit'), '_blank', 'noopener');
 };
-
-$('#celeb').addEventListener('click', e => { if (e.target.closest('[data-celeb-open]')) openCeleb(); });
-$('#celebClose').onclick = () => $('#celebDialog').close();
-$('#celebBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-celeb-compose]');
-  if (!b || !celeb) return;
-  const l = celeb.look[+b.dataset.celebCompose];
-  const riferimento = (l.titolo + ': ' + l.componenti.map(c => [c.capo, c.marca, c.dettaglio].filter(Boolean).join(' ')).join('; ')).slice(0, 900);
-  $('#celebDialog').close();
-  requestInspiration(celeb.persona, riferimento);
-});
 
 $('#wearIdea').onclick = async () => {
   if (!idea?.ids) return;
@@ -1477,8 +1258,7 @@ function updatePicked() {
   const tooMany = n > MAX_PHOTOS;
   $('#pickedTitle').textContent = n ? (n === 1 ? '1 fotografia selezionata' : n + ' fotografie selezionate') : 'Aggiungi foto';
   $('#pickedHint').textContent = n ? 'Tocca per cambiare la selezione' : 'Tocca qui oppure trascina i file';
-  $('#analyze').textContent = n ? 'Analizza ' + n + (n === 1 ? ' fotografia' : ' fotografie') : 'Analizza le fotografie';
-  $('#analyze').disabled = !n || tooMany || analyzing;
+  $('#manual').textContent = n ? 'Prepara ' + n + (n === 1 ? ' scheda' : ' schede') : 'Prepara le schede';
   $('#manual').disabled = !n || tooMany || analyzing;
   $('#noPhoto').disabled = analyzing;
 }
@@ -1509,6 +1289,7 @@ function draftHtml(d, i) {
     '<button class="discard" data-discard="' + i + '">Scarta</button></div>' +
     '<label>Categoria<select data-index="' + i + '" data-field="categoria">' +
     CATS.map(c => '<option' + (c === d.categoria ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label>' +
+    (d.blob ? typeChips(d, i) : '') +
     MAIN_FIELDS.map(input).join('') +
     '<details><summary>Altri dettagli</summary>' + FIELDS.filter(f => !MAIN_FIELDS.includes(f)).map(input).join('') + '</details></div></article>';
 }
@@ -1544,33 +1325,63 @@ $('#review').addEventListener('click', e => {
   updateSave();
 });
 
-async function analyzePhoto(d, ctl) {
-  if (ctl.aiOff) { d.state = 'Analisi non disponibile · compila a mano'; return; }
-  try {
-    const r = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.atelierToken?.() },
-      body: JSON.stringify({ image: await blobToDataUrl(d.blob) })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (r.status === 503 || r.status === 401) ctl.aiOff = true;
-    if (!r.ok) throw Error(data.error || 'Errore ' + r.status);
-    for (const f of FIELDS) d[f] = typeof data[f] === 'string' ? data[f] : '';
-    d.categoria = CATS.includes(data.categoria) ? data.categoria : 'Altro';
-    d.state = 'Riconosciuto · controlla i dati';
-  } catch (e) {
-    d.state = 'Analisi non riuscita · ' + e.message;
+/* ---------- Colore e tipo, sul telefono ---------- */
+
+const COLOR_NAMES = [
+  ['nero', 25, 25, 27], ['bianco', 240, 240, 236], ['grigio chiaro', 185, 185, 185], ['grigio', 125, 125, 128], ['antracite', 65, 67, 70],
+  ['navy', 33, 42, 72], ['blu', 40, 70, 150], ['azzurro', 135, 180, 220], ['denim', 85, 110, 145],
+  ['marrone', 100, 66, 45], ['cammello', 180, 135, 85], ['beige', 212, 193, 160], ['panna', 238, 230, 208],
+  ['rosso', 190, 35, 40], ['bordeaux', 105, 28, 45], ['rosa', 225, 150, 170], ['arancio', 225, 115, 35], ['giallo', 232, 200, 55],
+  ['verde', 45, 120, 70], ['oliva', 105, 108, 60], ['lilla', 175, 150, 200], ['viola', 100, 55, 120]
+];
+
+/* Il colore più presente nel capo: si contano solo i pixel pieni (e, senza scontorno, quelli al centro). */
+async function colorOf(blob) {
+  const img = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = 60; c.height = 75;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, 60, 75);
+  const d = ctx.getImageData(0, 0, 60, 75).data;
+  const cut = blob.type === 'image/png';
+  const votes = new Map();
+  for (let y = 0; y < 75; y++) for (let x = 0; x < 60; x++) {
+    const p = (y * 60 + x) * 4;
+    if (d[p + 3] < 200 || (!cut && (x < 15 || x > 45 || y < 18 || y > 57))) continue;
+    let best = '', min = Infinity;
+    for (const [name, r, g, b] of COLOR_NAMES) {
+      // L'occhio pesa il verde più del rosso e del blu.
+      const k = 2 * (d[p] - r) ** 2 + 4 * (d[p + 1] - g) ** 2 + 3 * (d[p + 2] - b) ** 2;
+      if (k < min) { min = k; best = name; }
+    }
+    votes.set(best, (votes.get(best) || 0) + 1);
   }
+  return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 }
 
-async function prepare(analyze) {
+const TYPES = {
+  'Camicie e T-shirt': ['Camicia', 'T-shirt', 'Polo'],
+  'Maglieria': ['Maglione', 'Cardigan', 'Felpa'],
+  'Pantaloni e jeans': ['Pantaloni', 'Jeans', 'Bermuda'],
+  'Giacche e capispalla': ['Giacca', 'Giubbotto', 'Cappotto'],
+  'Scarpe': ['Sneakers', 'Mocassini', 'Stivali'],
+  'Accessori': ['Cintura', 'Borsa', 'Sciarpa']
+};
+const typeChips = (d, i) => '<div class="type-chips" role="group" aria-label="Che capo è">' + Object.entries(TYPES).flatMap(([cat, types]) =>
+  types.map(type => '<button type="button" class="chip" data-index="' + i + '" data-type="' + type + '" data-cat="' + cat + '" aria-pressed="' + (d.tipo === type) + '">' + type + '</button>')).join('') + '</div>';
+
+$('#review').addEventListener('click', e => {
+  const b = e.target.closest('[data-type]');
+  if (!b) return;
+  const d = drafts[+b.dataset.index];
+  if (!d) return;
+  d.tipo = b.dataset.type;
+  d.categoria = b.dataset.cat;
+  renderDraft(+b.dataset.index);
+});
+
+async function prepare() {
   const files = [...photosInput.files];
   if (!files.length || files.length > MAX_PHOTOS) return;
-  if (analyze && !window.atelierToken?.()) {
-    $('#status').textContent = "Per l'analisi automatica accedi prima con Google. Se preferisci, puoi compilare le schede a mano.";
-    return;
-  }
-
   analyzing = true;
   updatePicked();
   // le schede senza foto già aperte restano
@@ -1584,7 +1395,6 @@ async function prepare(analyze) {
   bar.value = 0;
   bar.classList.remove('hidden');
 
-  const ctl = { aiOff: false };
   let next = 0, done = 0, failed = 0;
 
   const worker = async () => {
@@ -1592,21 +1402,17 @@ async function prepare(analyze) {
       const i = kept.length + next++;
       try {
         const blob = await photo(files[i]);
-        const d = { id: crypto.randomUUID(), blob, preview: URL.createObjectURL(blob), categoria: 'Altro', state: analyze ? 'Analisi in corso…' : 'Da compilare', pending: analyze };
+        const d = { id: crypto.randomUUID(), blob, preview: URL.createObjectURL(blob), categoria: 'Altro', state: 'Scegli il tipo' };
         for (const f of FIELDS) d[f] = '';
+        d.colore = await colorOf(blob).catch(() => '');
         drafts[i] = d;
         renderDrafts();
-        if (analyze) {
-          await analyzePhoto(d, ctl);
-          d.pending = false;
-          renderDraft(i);
-        }
       } catch {
         failed++;
       }
       done++;
       bar.value = done;
-      $('#status').textContent = (analyze ? 'Analisi ' : 'Preparazione ') + done + ' di ' + files.length + '…';
+      $('#status').textContent = 'Preparazione ' + done + ' di ' + files.length + '…';
     }
   };
   await Promise.all(Array.from({ length: PARALLEL }, worker));
@@ -1615,7 +1421,7 @@ async function prepare(analyze) {
   bar.classList.add('hidden');
   const ok = drafts.filter(d => d?.blob).length;
   $('#status').textContent = ok
-    ? (analyze ? 'Controlla le schede, correggi quello che serve e poi salva.' : 'Compila le schede e poi salva.')
+    ? 'Tocca il tipo di ogni capo, controlla il colore e salva.'
     : 'Nessuna fotografia leggibile.';
   if (failed) $('#status').textContent += ' ' + failed + (failed === 1 ? ' fotografia illeggibile è stata saltata.' : ' fotografie illeggibili sono state saltate.');
   updatePicked();
@@ -1631,8 +1437,7 @@ $('#noPhoto').onclick = () => {
   document.getElementById('draft-' + (drafts.length - 1))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
-$('#analyze').onclick = () => prepare(true);
-$('#manual').onclick = () => prepare(false);
+$('#manual').onclick = () => prepare();
 
 $('#save').onclick = async () => {
   const items = drafts.filter(Boolean);

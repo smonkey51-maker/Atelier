@@ -1,9 +1,9 @@
 # ATELIER — Personal Wardrobe
 
-App personale con riconoscimento automatico dei capi tramite OpenAI API e sincronizzazione Google Drive.
+App personale per il guardaroba, con foto scontornate sul telefono e sincronizzazione Google Drive. Non usa servizi di intelligenza artificiale.
 
 ## Deploy
-Vercel collegato al branch predefinito della repository. Variabile server-side `OPENAI_API_KEY` (Production).
+Vercel collegato al branch predefinito della repository. Non servono chiavi: la vecchia `OPENAI_API_KEY` si può cancellare.
 
 ## Abilitare Google Drive (una sola volta)
 1. In Google Cloud Console crea o seleziona un progetto e abilita **Google Drive API**.
@@ -40,12 +40,7 @@ Da fare una volta su Google Cloud: abilita **Google Calendar API** e, in Google 
 
 ## Meteo e ispirazione di stile
 - **Meteo**: in «Oggi» indichi dove sei (posizione del dispositivo, solo su richiesta, oppure il nome di una città). Le previsioni di oggi vengono lette da Open-Meteo (gratuito, senza chiavi): il luogo, con coordinate arrotondate a circa un chilometro, resta su questo dispositivo e non va su Drive. Il meteo guida l'idea del giorno: con il freddo maglieria e capospalla, con il caldo magliette e camicie senza capospalla, con la pioggia (almeno 50%) capospalla e promemoria dell'ombrello; contano le stagioni indicate nei capi, e se serve un capospalla lavato e non c'è, l'idea lo segnala. I look salvati si propongono solo se tutti i loro capi vanno bene con il meteo.
-- **Ispirazione di stile**: scrivi il nome di una persona nota e l'app compone un outfit con i tuoi capi lavati ispirato al suo stile, tenendo conto di impegni e meteo (`/api/inspire`, serve l'accesso Google e usa il credito OpenAI, poche frazioni di centesimo per richiesta). Vengono inviati all'AI solo il nome e le schede testuali dei capi lavati, mai le fotografie. Non ci sono foto di personaggi: c'è il collegamento «Vedi foto di riferimento» che apre una ricerca immagini in una nuova scheda.
-
-### Look reali delle celebrità
-Nell'idea del giorno, scrivi un nome e premi «Cerca i suoi look»: `/api/celebrity` usa la ricerca sul web integrata nell'API Responses di OpenAI (strumento `web_search`, con ripiego su `web_search_preview`) per trovare fino a 3 look documentati, con tutti i componenti (accessori compresi), la marca solo quando una fonte la riporta, e per ognuno una versione accessibile di una catena comune con prezzo indicativo. Si tocca il ritratto, preso da Wikipedia (licenze chiare), per aprire i componenti: confronto con il tuo guardaroba («Simile nel tuo guardaroba»), fonti realmente citate dalla ricerca e «Componi con i miei capi» per riprodurre il look con quello che hai già. Le foto degli outfit non sono incorporate (diritti dei siti): si vedono aprendo le fonti.
-
-Costo: ogni ricerca usa lo strumento di ricerca sul web a pagamento di OpenAI, di norma qualche centesimo; per questo i risultati restano in memoria 24 ore sul dispositivo e c'è un limite di 15 ricerche al giorno. Ricerca e risposta possono richiedere fino a un minuto: `vercel.json` porta il limite della funzione a 60 secondi. Le informazioni raccolte dal web possono essere incomplete o imprecise.
+- **Ispirazione di stile**: scrivi il nome di una persona e «Cerca foto dei suoi look» apre una ricerca immagini in una nuova scheda.
 
 ### Due outfit nella stessa giornata
 L'app legge anche gli orari di inizio e fine. Se hai un impegno di lavoro e più tardi (da mezz'ora prima della fine del lavoro in poi) un impegno non lavorativo, per esempio lavoro fino alle 16 e una cena alle 18, «Oggi» propone due outfit: uno per il lavoro (stile sobrio) e uno per «Dopo il lavoro» (stile rétro) che tiene uno o due capi del primo e cambia gli altri: di solito camicia e pantaloni con scarpe diverse (mocassini → sneakers), a volte solo la camicia o solo i pantaloni con tutto il resto cambiato. Se mancano alternative per un capo, resta quello del primo outfit. Gli impegni aggiunti a mano (Serata, Sport…) senza orario contano come «dopo il lavoro» se c'è già un impegno di lavoro. «Indosso questo» segna tutti i capi di entrambi gli outfit.
@@ -60,7 +55,7 @@ Con il calendario collegato l'app legge gli impegni dei prossimi 8 giorni e, se 
 Ogni capo ha uno stile: Sobrio, Rétro o Neutro. È dedotto dalle parole della scheda, ma si può scegliere a mano da «Modifica» («Automatico» lo riporta alla deduzione) e vale per tutte le idee e i piani. In fondo a «Guardaroba», «Cosa ti manca» confronta il guardaroba con il tuo stile (pochi capi sopra o pantaloni, nessuna scarpa da lavoro o sneakers, pochi capi sobri per il lavoro o rétro per il tempo libero). Il calcolo avviene sul dispositivo, senza AI.
 
 ### Preferenza di stile
-Nei giorni con un impegno di lavoro (compresi i turni) l'idea del giorno privilegia una sartorialità sobria e autorevole (giacche, camicie, lana, tinte unite e neutre, scarpe classiche); negli altri giorni una sartorialità rétro, più espressiva ed eccentrica (vintage, velluto, tweed, fantasie, colori di carattere). È una preferenza, non un obbligo: pesa sulla scelta a sorte dei capi in base ai dati della scheda. Lo stesso indirizzo viene passato all'ispirazione di stile. Gli eventi a tutto giorno «REC…» e «PER…» del calendario non sono considerati turni.
+Nei giorni con un impegno di lavoro (compresi i turni) l'idea del giorno privilegia una sartorialità sobria e autorevole (giacche, camicie, lana, tinte unite e neutre, scarpe classiche); negli altri giorni una sartorialità rétro, più espressiva ed eccentrica (vintage, velluto, tweed, fantasie, colori di carattere). È una preferenza, non un obbligo: pesa sulla scelta a sorte dei capi in base ai dati della scheda. Gli eventi a tutto giorno «REC…» e «PER…» del calendario non sono considerati turni.
 
 ### Parole chiave degli impegni
 Il titolo dell'impegno viene confrontato con queste parole (iniziano con il testo indicato, quindi «riunioni» vale, «sportello» no); un impegno può rientrare in più occasioni, per esempio «cena di lavoro» è serata e lavoro. L'elenco è in `app.js` (`OCCASIONS`).
@@ -71,8 +66,10 @@ Il titolo dell'impegno viene confrontato con queste parole (iniziano con il test
 - **Viaggio**: volo, treno, viaggio, aeroporto, aereo, stazione, partenza, rientro, trasferta, check-in, imbarco, hotel, vacanza, gita, transfer.
 - **Tempo libero**: pranzo, brunch, colazione, caffè, shopping, amici, passeggiata, picnic, grigliata, barbecue, parco, museo, mercatino, spiaggia, mare, famiglia, bambini, relax, weekend.
 
-## Analisi AI e sicurezza
-`/api/analyze`, `/api/inspire` e `/api/celebrity` rispondono solo se la richiesta porta il token dell'account Google collegato all'app (verificato con Google, deve appartenere a questo Client ID). Per limitarla a specifici indirizzi, su Vercel aggiungi `ALLOWED_EMAILS` con gli indirizzi separati da virgola. Il credito OpenAI è prepagato: tienilo senza ricarica automatica.
+## Aggiungere un capo
+Si scelgono le foto e «Prepara le schede»: lo scontorno e il colore si calcolano sul telefono, il tipo si sceglie con un tocco. Non si scarica nessun modello e le foto non escono dal dispositivo, se non verso il proprio Google Drive quando è collegato. Lo scontorno riesce con un capo su uno sfondo uniforme (parete, letto, pavimento di una tinta); altrimenti resta la foto intera.
+
+`/api/product` (importa da link) risponde solo a chi ha fatto l'accesso Google con questa app; `ALLOWED_EMAILS` su Vercel lo limita a indirizzi precisi.
 
 ## App Android (APK)
 `android-app/` contiene un piccolo progetto Android che apre il sito ATELIER a schermo intero (Trusted Web Activity: usa Chrome, quindi accesso con Google, vibrazione e funzionamento offline sono quelli del sito). Non serve Android Studio: lo costruisce GitHub (`.github/workflows/android-apk.yml`).
@@ -90,7 +87,7 @@ Nel Profilo, «Aspetto» offre Automatico (segue il tema del telefono, è il pre
 Da Chrome apri `https://atelier-personal-wardrobe.vercel.app`: compare il pulsante **Installa app** (oppure menu ⋮ → «Installa app» / «Aggiungi a schermata Home»). L'app si apre a schermo intero e, grazie al service worker, anche senza connessione: i capi restano sul dispositivo e si sincronizzano al ritorno online.
 
 ## Struttura
-- **Markup e dati**: `index.html`, `app.js` (archivio locale, foto, modifica, lavatrice, idea del giorno, look), `plan.js` (domani, prossimi giorni, «Cosa manca»), `drive-sync.js` (accesso Google e sincronizzazione Drive), `api/` (analisi AI, ispirazione, look delle celebrità, ritaglio, configurazione), `manifest.json` e `sw.js` (installazione e uso offline), `icons/`, `fonts/`, `assets/` (fotografie editoriali).
+- **Markup e dati**: `index.html`, `app.js` (archivio locale, foto, modifica, lavatrice, idea del giorno, look), `plan.js` (domani, prossimi giorni, «Cosa manca»), `drive-sync.js` (accesso Google e sincronizzazione Drive), `api/` (importazione da link, configurazione), `manifest.json` e `sw.js` (installazione e uso offline), `icons/`, `fonts/`, `assets/` (fotografie editoriali).
 - **Interfaccia a strati**: gli script dopo `app.js` aggiungono o riscrivono parti dell'interfaccia, nell'ordine in cui sono caricati: `wardrobe-experience.js`, `atelier-tools.js`, `atelier-v3-features.js`, `atelier-i18n.js` (italiano/inglese), `atelier-ios.js`, `atelier-studio.js` (Profilo, Diario), `atelier-feel.js` (haptics, transizioni), `atelier-theme.js` (tema), `atelier-minimal.js` e `atelier-v2.js` (Guardaroba per tipologia, Look, Agenda, Statistiche, scheda capo), `atelier-euganeo.js`, `atelier-editorial.js` e `atelier-reference.js` (schermate editoriali: hero, categorie, calendario, analisi, profilo).
 - **Fogli di stile** (in ordine di caricamento): `style.css`, `atelier-premium.css`, `atelier-v3.css`, `atelier-v3-features.css`, `atelier-ios.css`, `atelier-theme.css`, `atelier-minimal.css`, `atelier-palette.css`, `atelier-v2.css`, `atelier-euganeo.css`, `atelier-prada.css`, `atelier-editorial.css`, `atelier-reference.css`, `atelier-final.css`. L'ultimo, `atelier-final.css`, raccoglie le correzioni trasversali (barra di navigazione, tema scuro, selettori, aree di tocco): per un ritocco di colori o contrasti si scrive lì, con i token del tema (`--bg`, `--surface`, `--text`, `--muted`, `--rule`, `--accent`).
 - **Ritagli delle foto**: il ritaglio sul dispositivo (`atelier-v3-features.js`) stima lo sfondo, tiene il capo e lascia l'originale se non è affidabile; gli originali restano consultabili.
@@ -99,22 +96,13 @@ Da Chrome apri `https://atelier-personal-wardrobe.vercel.app`: compare il pulsan
 Tema chiaro (avorio) e scuro (carbone caldo) con scelta nel Profilo: Automatico, Scuro o Chiaro, salvata sul dispositivo. Il tema è impostato da uno script in `<head>`, senza lampo. Schermate: **Home** (foto editoriale e look consigliato), **Guardaroba** (riquadri per categoria, ricerca, filtri, gruppi per tipologia), **Look** (look del giorno, «I miei look» e «Ispirazione»), **Analisi** e **Calendario** (striscia dei giorni, meteo, impegni, conferma dell'outfit), **Profilo**. Tutto è tradotto anche in inglese.
 
 ## Immagini per i capi senza foto
-Ogni capo senza foto ha subito un **disegno automatico** creato sul dispositivo (senza rete né AI, non salvato né sincronizzato): la forma viene dalla categoria e dal tipo (camicia, maglione, giacca, cappotto, pantaloni, gonna, sneakers, mocassini, stivali, borsa…), i colori e la fantasia dalle parole della scheda (zebrato, leopardato, righe, quadri, pois, fiori, trecce, denim; «chiaro» e «scuro» compresi). Quando è disponibile, la foto creata dall'AI lo sostituisce.
-
-Quando un capo non ha una fotografia (aggiunto a mano, da un look descritto a parole o dai look di partenza), l'app crea un'immagine prodotto «standard» dalla sua descrizione: per esempio, per «Camicia zebrata» una camicia zebrata su fondo neutro. `/api/illustrate` usa la generazione di immagini di OpenAI (modello `gpt-image-1-mini`, si può cambiare con la variabile Vercel `IMAGE_MODEL`; ripiega su `gpt-image-1`), qualità bassa e formato verticale: di norma meno di un centesimo per immagine. All'AI vanno solo tipo, categoria, colore, materiale, texture e vestibilità.
-
-- Serve l'accesso Google: quando non sei collegato, in alto compare la barra «Accedi con Google» (da collegato resta nascosta). Le immagini si creano dopo il primo tentativo di sincronizzazione con Drive, così un'immagine già creata su un altro dispositivo non viene rifatta.
-- Se l'immagine AI non viene creata, il motivo compare una volta come avviso e resta nella scheda del capo («Foto»); aprire la scheda fa ripartire il tentativo. Un motivo frequente: OpenAI chiede di verificare l'organizzazione (platform.openai.com → Settings → Organization → General → Verify) per usare i modelli di immagini.
-- Al massimo 30 immagini al giorno per dispositivo; se una non riesce si riprova il giorno dopo.
-- Lo sfondo grigio viene scontornato sul dispositivo come per le foto vere.
-- Nella scheda del capo la foto risulta «Illustrativa» e il pulsante «Usa la tua foto» la sostituisce. Se cambi tipo, categoria, colore, materiale o texture, l'immagine illustrativa viene ricreata.
-- Ogni foto porta la data dell'ultima modifica anche su Drive: una foto sostituita (tua, illustrativa o scontornata) arriva così anche sugli altri dispositivi.
+Ogni capo senza foto ha subito un **disegno automatico** creato sul dispositivo (senza rete né AI, non salvato né sincronizzato): la forma viene dalla categoria e dal tipo (camicia, maglione, giacca, cappotto, pantaloni, gonna, sneakers, mocassini, stivali, borsa…), i colori e la fantasia dalle parole della scheda (zebrato, leopardato, righe, quadri, pois, fiori, trecce, denim; «chiaro» e «scuro» compresi). Una tua foto lo sostituisce.
 
 ## Profilo, Diario e funzioni sul dispositivo (atelier-studio.js)
-- **Profilo Sartoriale** (icona in alto): account Google, luogo per il meteo, misure (altezza, taglie, scarpe) e fit preferito salvati sul dispositivo, collegamenti a Diario e Pezzi Iconici, interruttori del consulente AI. Il fit preferito orienta le immagini dei capi senza foto.
+- **Profilo Sartoriale** (icona in alto): account Google, luogo per il meteo, misure (altezza, taglie, scarpe) e fit preferito salvati sul dispositivo, collegamenti a Diario e Pezzi Iconici. Il fit preferito orienta i disegni dei capi senza foto.
 - **Il Diario di Stile**: i look indossati giorno per giorno (da «Indosso questo»), con giorni registrati, capi indossati e il capo più scelto.
 - **Suggerimenti** sotto il meteo: consigli sul clima (strati, pioggia, escursione termica) e sugli impegni, calcolati sul dispositivo.
-- **Ritaglio AI degli sfondi complessi** (`/api/cutout`, OpenAI con sfondo trasparente e fedeltà alta all'originale; modello cambiabile con `CUTOUT_MODEL`): quando lo scontorno sul dispositivo non riesce (letti, pavimenti), la foto va in coda e viene ritagliata in background dopo l'accesso Google, massimo 40 al giorno, pochi centesimi a foto. L'originale resta sul dispositivo («Ripristina originali»). Si può spegnere dal Profilo o dalla pagina Aggiungi; «Ritaglio AI delle foto esistenti» nel Caveau ritaglia quelle già salvate.
+- **Ripristina originali**: lo scontorno conserva sempre la foto di partenza.
 
 ## Bundle
 

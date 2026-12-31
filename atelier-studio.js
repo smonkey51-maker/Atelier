@@ -1,11 +1,10 @@
 /* ATELIER — Studio: Profilo Sartoriale, Diario di Stile, Pezzi Iconici, suggerimenti sul clima,
-   stagioni a riquadri, segni del consulente AI e ritaglio AI degli sfondi complessi.
+   stagioni a riquadri, segni delle immagini illustrative e pulizia delle foto scontornate.
    Usa le funzioni e lo stato di app.js; i dati del profilo restano su questo dispositivo. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const PROFILE_KEY = 'atelier_profile';
-  const CUT_DAILY = 40;
   const profile = () => readJson(PROFILE_KEY, {});
   const aiOn = key => localStorage.getItem(key) !== '0';
   const chevron = '<svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -43,7 +42,7 @@
     const email = localStorage.getItem('atelier_google_email') || '';
     const account = signed
       ? '<p class="small">Collegato come ' + esc(email || 'account Google') + '. I capi si sincronizzano con Google Drive.</p><div class="studio-actions"><button class="btn secondary" data-account="sync">Sincronizza ora</button><button class="btn secondary" data-account="out">Esci</button></div>'
-      : '<p class="small">Accedi con Google per ritrovare i capi su ogni dispositivo e usare il consulente di stile AI.</p><div class="studio-actions"><button class="btn" data-account="in">Accedi con Google</button></div>';
+      : '<p class="small">Accedi con Google per ritrovare i capi su ogni dispositivo.</p><div class="studio-actions"><button class="btn" data-account="in">Accedi con Google</button></div>';
     const where = place ? '<p class="studio-value">' + (weather ? wxIcon(weather, 'studio-wx', true) : '') + esc(place.name) + '</p>' : '<p class="small">Nessun luogo impostato: il meteo non orienta ancora gli outfit.</p>';
     box.innerHTML =
       card('Account', account) +
@@ -61,16 +60,12 @@
       card('Il tuo stile', '<button class="studio-link" data-go-section="diary"><span><b>Il Diario di Stile</b><small>La cronologia delle tue scelte estetiche nel tempo.</small></span>' + chevron + '</button>' +
         '<button class="studio-link" data-go-section="iconic"><span><b>I Pezzi Iconici</b><small>I capi chiave attorno a cui costruire la tua identità.</small></span>' + chevron + '</button>') +
       card('Aspetto', '<div class="studio-seg" role="group" aria-label="Aspetto">' + [['auto', 'Automatico'], ['dark', 'Scuro'], ['light', 'Chiaro']].map(([k, v]) => '<button type="button" data-theme-choice="' + k + '" aria-pressed="' + ((localStorage.getItem('atelier_theme') || 'auto') === k) + '">' + v + '</button>').join('') + '</div><p class="small">Automatico segue il tema del telefono.</p>') +
-      card('Sensazioni', '<label class="studio-toggle"><input type="checkbox" data-feel="atelier_haptics"' + (aiOn('atelier_haptics') ? ' checked' : '') + '><span><b>Vibrazione leggera</b><small>Un tocco secco quando scegli, indossi o archivi un capo. Funziona su Android.</small></span></label>') +
-      card(AI_MARK + ' Consulente di stile', '<label class="studio-toggle"><input type="checkbox" data-ai="atelier_ai_illustrate"' + (aiOn('atelier_ai_illustrate') ? ' checked' : '') + '><span><b>Immagini per i capi senza foto</b><small>Una foto prodotto creata dalla descrizione, meno di un centesimo l’una.</small></span></label>' +
-        '<label class="studio-toggle"><input type="checkbox" data-ai="atelier_ai_cutout"' + (aiOn('atelier_ai_cutout') ? ' checked' : '') + '><span><b>Ritaglio AI degli sfondi complessi</b><small>Per le foto su letti, pavimenti o sfondi non uniformi; pochi centesimi a foto.</small></span></label>');
+      card('Sensazioni', '<label class="studio-toggle"><input type="checkbox" data-feel="atelier_haptics"' + (aiOn('atelier_haptics') ? ' checked' : '') + '><span><b>Vibrazione leggera</b><small>Un tocco secco quando scegli, indossi o archivi un capo. Funziona su Android.</small></span></label>');
   }
 
   document.addEventListener('change', e => {
     const f = e.target.closest('[data-profile]');
     if (f) { const p = profile(); p[f.dataset.profile] = f.value.trim(); writeJson(PROFILE_KEY, p); }
-    const ai = e.target.closest('[data-ai]');
-    if (ai) { localStorage.setItem(ai.dataset.ai, ai.checked ? '1' : '0'); if (ai.checked) { scheduleIllustrations(); scheduleCutouts(); } }
   });
   document.addEventListener('click', e => {
     const fit = e.target.closest('[data-fit]');
@@ -160,21 +155,14 @@
       box.className = 'idea-card suggest';
       ctx.insertBefore(box, $('#agenda'));
     }
-    box.innerHTML = '<h2 class="suggest-title">' + AI_MARK + ' Suggerimenti</h2><ul>' + suggestions().map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>';
+    box.innerHTML = '<h2 class="suggest-title">Suggerimenti</h2><ul>' + suggestions().map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>';
   }
 
   /* ---------- Segni del consulente AI ---------- */
 
   function decorate() {
     const head = $('#todayContent > .idea-card:first-child > h2');
-    if (head && !head.querySelector('.ai-mark')) {
-      head.insertAdjacentHTML('afterbegin', AI_MARK + ' ');
-      head.insertAdjacentHTML('afterend', '<p class="compose-sub">L’intelligenza predittiva sincronizzata sul clima attuale.</p>');
-    }
-    const another = $('#anotherIdea');
-    if (another && !another.querySelector('.ai-mark')) another.insertAdjacentHTML('afterbegin', AI_MARK + ' ');
-    const insp = $('.v3-inspiration > summary');
-    if (insp && !insp.querySelector('.ai-mark')) insp.insertAdjacentHTML('afterbegin', AI_MARK + ' ');
+    if (head && !$('#todayContent .compose-sub')) head.insertAdjacentHTML('afterend', '<p class="compose-sub">Scelto in base al meteo e agli impegni.</p>');
   }
   // Nel Caveau le foto create dall'AI portano la stella
   function markAiPieces() {
@@ -225,25 +213,8 @@
     }
   }
 
-  /* ---------- Ritaglio AI degli sfondi complessi ---------- */
+  /* ---------- Pulizia delle foto scontornate ---------- */
 
-  // Le foto che lo scontorno sul dispositivo non riesce a isolare (escono in JPEG) vanno in coda per l'AI
-  const pendingCut = new WeakSet();
-  const corePhoto = photo;
-  photo = async function (file) {
-    const blob = await corePhoto(file);
-    if (aiOn('atelier_ai_cutout') && blob?.type !== 'image/png') pendingCut.add(blob);
-    return blob;
-  };
-  const corePut = put;
-  put = async function (item, store = 'garments') {
-    if (store === 'photos' && item?.blob && pendingCut.has(item.blob)) item = { ...item, cutPending: true };
-    return corePut(item, store);
-  };
-
-  let cutting = false, cutTimer = null, cutWarned = false;
-  function scheduleCutouts() { clearTimeout(cutTimer); cutTimer = setTimeout(runCutouts, 2500); }
-  const toDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
   /* Residui bianchi: pezzi chiari e neutri attaccati all'esterno del capo (sfondo non tolto) diventano trasparenti, riempiendo dal fuori verso dentro.
      Non si tocca nulla se il capo stesso è chiaro/bianco o se la parte da togliere è troppo grande. Restituisce la frazione tolta. */
   function fixWhite(c) {
@@ -280,131 +251,6 @@
     return (removed + halo.length) / total;
   }
   window.atelierFixWhite = fixWhite;
-  /* Pulizia del ritaglio AI: toglie i pezzi staccati (chiazze, residui di sfondo), riempie i buchi e ammorbidisce il bordo.
-     Se ciò che resta non assomiglia a un capo (troppo poco o quasi tutta la foto) il ritaglio viene scartato. */
-  function cleanAlpha(c) {
-    const w = c.width, h = c.height, ctx = c.getContext('2d', { willReadFrequently: true });
-    const frame = ctx.getImageData(0, 0, w, h), d = frame.data, N = w * h;
-    const on = new Uint8Array(N);
-    for (let p = 0; p < N; p++) on[p] = d[p * 4 + 3] >= 64 ? 1 : 0;
-    const erode = m => { const o = new Uint8Array(N); for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const p = y * w + x; let k = 1; for (let dy = -2; dy <= 2 && k; dy++) for (let dx = -2; dx <= 2; dx++) if (!m[p + dy * w + dx]) { k = 0; break; } o[p] = k; } return o; };
-    const dilate = m => { const o = new Uint8Array(N); for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) { const p = y * w + x; if (!m[p]) continue; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) o[p + dy * w + dx] = 1; } return o; };
-    const opened = dilate(erode(on));
-    for (let p = 0; p < N; p++) if (!opened[p]) on[p] = 0;
-    const label = new Int32Array(N), areas = [0], stack = new Int32Array(N);
-    let nl = 0;
-    for (let p0 = 0; p0 < N; p0++) {
-      if (!on[p0] || label[p0]) continue;
-      nl++; let sp = 0, area = 0; stack[sp++] = p0; label[p0] = nl;
-      while (sp) {
-        const q = stack[--sp]; area++; const qx = q % w;
-        if (qx > 0 && on[q - 1] && !label[q - 1]) { label[q - 1] = nl; stack[sp++] = q - 1; }
-        if (qx < w - 1 && on[q + 1] && !label[q + 1]) { label[q + 1] = nl; stack[sp++] = q + 1; }
-        if (q >= w && on[q - w] && !label[q - w]) { label[q - w] = nl; stack[sp++] = q - w; }
-        if (q < N - w && on[q + w] && !label[q + w]) { label[q + w] = nl; stack[sp++] = q + w; }
-      }
-      areas.push(area);
-    }
-    if (!nl) throw Error('Ritaglio vuoto');
-    const biggest = Math.max(...areas.slice(1));
-    const solid = new Uint8Array(N);
-    for (let p = 0; p < N; p++) if (label[p] && areas[label[p]] >= biggest * 0.15) solid[p] = 1;
-    const out = new Uint8Array(N); let sp2 = 0;
-    const seed = p => { if (!solid[p] && !out[p]) { out[p] = 1; stack[sp2++] = p; } };
-    for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
-    for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
-    while (sp2) { const q = stack[--sp2], qx = q % w; if (qx > 0) seed(q - 1); if (qx < w - 1) seed(q + 1); if (q >= w) seed(q - w); if (q < N - w) seed(q + w); }
-    let count = 0;
-    for (let p = 0; p < N; p++) { if (!out[p]) { solid[p] = 1; count++; } }
-    const fraction = count / N;
-    if (fraction < 0.06 || fraction > 0.92) throw Error('Ritaglio non plausibile');
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const p = y * w + x; let a = 0;
-      if (solid[p]) {
-        const edge = x === 0 || y === 0 || x === w - 1 || y === h - 1 || !solid[p - 1] || !solid[p + 1] || !solid[p - w] || !solid[p + w];
-        a = edge ? 140 : 255;
-      }
-      d[p * 4 + 3] = a;
-    }
-    ctx.putImageData(frame, 0, 0);
-  }
-  async function toPng(dataUrl) {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = dataUrl; });
-    const w = 480, h = 600, c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const s = Math.min(w / img.width, h / img.height);
-    c.getContext('2d').drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
-    cleanAlpha(c);
-    fixWhite(c);
-    return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(Error('Immagine non elaborabile'))), 'image/png'));
-  }
-  async function runCutouts() {
-    if (cutting || !aiOn('atelier_ai_cutout') || !window.atelierToken?.() || !window.atelierSynced?.() || !navigator.onLine) return;
-    cutting = true;
-    let done = 0;
-    try {
-      const day = todayStr();
-      const quota = readJson('atelier_cutout_quota', {});
-      let used = quota.day === day ? quota.n : 0;
-      const garments = new Map((await all()).map(g => [g.id, g]));
-      const rows = (await all('photos')).filter(r => r.cutPending && garments.has(r.id) && !garments.get(r.id).fotoIllustrativa && Date.now() - (r.cutFailedAt || 0) > 864e5);
-      for (const row of rows) {
-        if (used >= CUT_DAILY) break;
-        const r = await fetch('/api/cutout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.atelierToken?.() },
-          body: JSON.stringify({ image: await toDataUrl(row.blob) })
-        });
-        writeJson('atelier_cutout_quota', { day, n: ++used });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.image) {
-          if (!cutWarned) { cutWarned = true; toast(j.error || 'Ritaglio AI non riuscito.'); }
-          if (r.status === 503 || r.status === 401) break;
-          await corePut({ ...row, cutFailedAt: Date.now() }, 'photos');
-          continue;
-        }
-        // La foto potrebbe essere cambiata nel frattempo: si ritaglia solo quella mandata
-        const now = (await all('photos')).find(p => p.id === row.id);
-        if (!now || (now.at || 0) !== (row.at || 0)) continue;
-        const { cutPending, cutFailedAt, ...rest } = row;
-        let png;
-        try { png = await toPng(j.image); } catch { await corePut({ ...row, cutFailedAt: Date.now() }, 'photos'); continue; }   // risultato non plausibile: resta l'originale
-        await corePut({ ...rest, blob: png, originalBlob: row.originalBlob || row.blob, at: Date.now() }, 'photos');
-        forgetPhoto(row.id);
-        done++;
-      }
-    } catch { /* si riprova al prossimo aggiornamento */ } finally {
-      cutting = false;
-    }
-    if (!done) return;
-    await renderAll();
-    toast(done === 1 ? 'Sfondo rimosso da 1 foto' : 'Sfondo rimosso da ' + done + ' foto');
-    await window.atelierDriveSync?.();
-  }
-
-  // Opzione nella pagina Aggiungi e ritaglio delle foto già nel Caveau
-  function addOptions() {
-    const local = $('.v3-option');
-    if (local && !$('#aiCutOption')) {
-      local.insertAdjacentHTML('afterend', '<label class="v3-option" id="aiCutOption"><input type="checkbox" data-ai="atelier_ai_cutout"' + (aiOn('atelier_ai_cutout') ? ' checked' : '') + '> ' + AI_MARK + ' Ritaglio AI per sfondi complessi (letti, pavimenti), pochi centesimi a foto</label>');
-    }
-    const actions = $('.v3-photo-actions');
-    if (actions && !$('#aiCutExisting')) {
-      actions.insertAdjacentHTML('afterbegin', '<button id="aiCutExisting" type="button">' + AI_MARK + ' Ritaglio AI delle foto esistenti</button>');
-      $('#aiCutExisting').onclick = async () => {
-        const garments = new Map((await all()).map(g => [g.id, g]));
-        const rows = (await all('photos')).filter(r => r.blob?.type !== 'image/png' && !r.cutPending && garments.has(r.id) && !garments.get(r.id).fotoIllustrativa);
-        if (!rows.length) { toast('Tutte le foto hanno già lo sfondo rimosso.'); return; }
-        if (!window.atelierToken?.()) { toast('Accedi con Google per il ritaglio AI.'); return; }
-        if (!confirm(rows.length === 1 ? 'Ritagliare con l’AI 1 foto? Costa pochi centesimi.' : 'Ritagliare con l’AI ' + rows.length + ' foto? Costa pochi centesimi a foto (massimo ' + CUT_DAILY + ' al giorno).')) return;
-        localStorage.setItem('atelier_ai_cutout', '1');
-        for (const r of rows) await corePut({ ...r, cutPending: true, cutFailedAt: undefined }, 'photos');
-        toast('Ritaglio AI avviato: le foto si aggiornano man mano.');
-        scheduleCutouts();
-      };
-    }
-  }
-
   /* Una tantum: toglie i residui bianchi dalle foto già ritagliate (PNG trasparenti) */
   async function repairWhite() {
     if (localStorage.getItem('atelier_whitefix') === '1') return;
@@ -419,7 +265,7 @@
         if (!fixWhite(c)) continue;
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
         if (!blob) continue;
-        await corePut({ ...row, blob, originalBlob: row.originalBlob || row.blob, at: Date.now() }, 'photos');
+        await put({ ...row, blob, originalBlob: row.originalBlob || row.blob, at: Date.now() }, 'photos');
         forgetPhoto(row.id); changed++;
       }
       localStorage.setItem('atelier_whitefix', '1');
@@ -437,8 +283,6 @@
     renderSuggestions();
     markAiPieces();
     enhanceSeasons();
-    addOptions();
-    scheduleCutouts();
     if (!$('#view-profile').classList.contains('hidden')) renderProfile();
   };
   new MutationObserver(() => { markAiPieces(); enhanceSeasons(); }).observe(document.body, { childList: true, subtree: true });
@@ -446,7 +290,7 @@
   document.addEventListener('atelier:languagechange', () => { renderProfile(); if (!$('#view-diary').classList.contains('hidden')) renderDiary(); });
 
   const start = () => {
-    decorate(); renderSuggestions(); addOptions(); enhanceSeasons();
+    decorate(); renderSuggestions(); enhanceSeasons();
     const open = TABS.find(t => !$('#view-' + t).classList.contains('hidden'));
     if (open === 'profile' || open === 'diary') showTab(open);
   };

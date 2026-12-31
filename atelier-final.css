@@ -565,3 +565,9 @@ html:root[data-theme="dark"] body .atelier-editorial-hero > button { background:
   html:root body .top, html:root body .top::before, html:root body .tabs, html:root body nav.tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 html:root[data-theme="dark"] body .top::before, html:root[data-theme="dark"] body nav.tabs { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* Il tipo del capo, da scegliere con un tocco */
+.type-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.type-chips .chip { min-height: 40px; }
+.type-chips .chip[aria-pressed="true"] { outline: 2px solid currentColor; }
+.inspo-form .actions { grid-template-columns: 1fr !important; }
