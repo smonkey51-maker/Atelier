@@ -36,7 +36,14 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("fissa")
         }
+        // Il pacchetto per il Play Store: come la release, senza l'aggiornamento da sé (src/play).
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+        }
     }
+    // L'aggiornamento da sé sta in src/diretta, per le versioni che non passano dallo store.
+    listOf("debug", "release").forEach { sourceSets.getByName(it).kotlin.directories.add("src/diretta/java") }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

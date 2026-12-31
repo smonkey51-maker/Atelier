@@ -28,6 +28,17 @@ jobs:
         run: |
           mkdir -p dist
           cp app-android/app/build/outputs/apk/release/app-release.apk "dist/Atelier-${GITHUB_RUN_NUMBER}.apk"
+      - name: Variante del Play Store
+        working-directory: app-android
+        run: |
+          ./gradlew lintPlay bundlePlay
+          m=$(find app/build/intermediates -name AndroidManifest.xml -path '*merged_manifest*play*' | head -1)
+          test -n "$m"
+          ! grep -E 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT|REQUEST_IGNORE_BATTERY|EsitoInstallazione|wardrobe\.DopoAggiornamento' "$m"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Atelier-play
+          path: app-android/app/build/outputs/bundle/play/*.aab
       - name: Libera spazio
         run: sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
       - name: Abilita KVM

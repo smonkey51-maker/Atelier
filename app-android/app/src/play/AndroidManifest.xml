@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La variante per il Play Store: si tolgono l'aggiornamento da sé e i permessi che servivano solo a quello. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <application>
+        <receiver android:name=".EsitoInstallazione" tools:ignore="MissingClass" tools:node="remove" />
+        <receiver android:name=".DopoAggiornamento" tools:ignore="MissingClass" tools:node="remove" />
+    </application>
+</manifest>

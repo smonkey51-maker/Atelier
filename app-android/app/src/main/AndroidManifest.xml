@@ -40,8 +40,8 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_look" />
         </receiver>
-        <receiver android:name=".EsitoInstallazione" android:exported="false" />
-        <receiver android:name=".DopoAggiornamento" android:exported="false">
+        <receiver android:name=".EsitoInstallazione" tools:ignore="MissingClass" android:exported="false" />
+        <receiver android:name=".DopoAggiornamento" tools:ignore="MissingClass" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>

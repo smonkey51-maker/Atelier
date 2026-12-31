@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.atelier.wardrobe.AGGIORNA_DA_SE
 import app.atelier.wardrobe.R
 import app.atelier.wardrobe.dati.Guardaroba
 
@@ -71,7 +72,7 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
         IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_impostazioni), "Impostazioni", tint = Crema) }
         DropdownMenu(aperto, { aperto = false }) {
             Text("Impostazioni", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
-            DropdownMenuItem({ Text("Cerca aggiornamenti") }, { aperto = false; cerca = true })
+            if (AGGIORNA_DA_SE) DropdownMenuItem({ Text("Cerca aggiornamenti") }, { aperto = false; cerca = true })
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
             DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
             val widget = remember { AppWidgetManager.getInstance(contesto) }

@@ -1,0 +1,40 @@
+name: Foto per il Play Store
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['app-android/foto-negozio.sh', 'app-android/play-store/**', '.github/workflows/foto-negozio.yml']
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Libera spazio
+        run: sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+      - name: Abilita KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: app-android
+        run: ./gradlew assembleDebug
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: cd app-android && sh foto-negozio.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: foto
+          path: app-android/foto
