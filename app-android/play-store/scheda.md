@@ -23,7 +23,7 @@
 
 ## Grafiche
 
-`icona-512.png`, `grafica-1024x500.png` e le schermate del flusso «Foto per il Play Store» (guardaroba di esempio).
+`icona-512.png`, `grafica-1024x500.png` e `1-home.png`, `2-guardaroba.png`, `3-look.png`, `4-calendario.png` (guardaroba di esempio).
 
 ## Contenuti dell'app (moduli di Play Console)
 
