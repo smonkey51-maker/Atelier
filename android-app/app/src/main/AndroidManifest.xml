@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -54,7 +55,7 @@
         </activity>
 
         <activity
-            android:name=".AggiornaActivity"
+            android:name=".AggiornaActivity" tools:ignore="MissingClass"
             android:exported="true"
             android:theme="@style/Theme.Atelier">
 
@@ -67,16 +68,16 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".Esito" android:exported="false" />
+        <receiver android:name=".Esito" tools:ignore="MissingClass" android:exported="false" />
 
-        <receiver android:name=".DopoAggiornamento" android:exported="false">
+        <receiver android:name=".DopoAggiornamento" tools:ignore="MissingClass" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
         <service
-            android:name=".Sottofondo"
+            android:name=".Sottofondo" tools:ignore="MissingClass"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 

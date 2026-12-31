@@ -18,9 +18,9 @@
                 android:value="https://atelier-personal-wardrobe.vercel.app/?canale=play"
                 tools:replace="android:value" />
         </activity>
-        <activity android:name=".AggiornaActivity" tools:node="remove" />
-        <receiver android:name=".Esito" tools:node="remove" />
-        <receiver android:name=".DopoAggiornamento" tools:node="remove" />
-        <service android:name=".Sottofondo" tools:node="remove" />
+        <activity android:name=".AggiornaActivity" tools:ignore="MissingClass" tools:node="remove" />
+        <receiver android:name=".Esito" tools:ignore="MissingClass" tools:node="remove" />
+        <receiver android:name=".DopoAggiornamento" tools:ignore="MissingClass" tools:node="remove" />
+        <service android:name=".Sottofondo" tools:ignore="MissingClass" tools:node="remove" />
     </application>
 </manifest>
