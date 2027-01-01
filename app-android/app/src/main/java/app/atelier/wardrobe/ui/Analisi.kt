@@ -35,7 +35,7 @@ private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Numeri")
 private fun Cartella(modifier: Modifier = Modifier, inEvidenza: Boolean = false, contenuto: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth()
-            .then(if (inEvidenza) Modifier.alone(Color(0xFFD9B98A)) else Modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer))
+            .then(if (inEvidenza) Modifier.alone(Color(0xFF9C7C4C)) else Modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp), content = contenuto,
     )
@@ -79,7 +79,7 @@ private val CAMPIONI = listOf(
 private fun Numero(quanti: Int, cosa: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$quanti", Modifier.widthIn(min = 36.dp).padding(end = 8.dp), fontSize = 28.sp, style = Cifre)
-        Text(cosa, fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(cosa, fontSize = 13.sp, lineHeight = 17.sp, color = Crema)
     }
 }
 
