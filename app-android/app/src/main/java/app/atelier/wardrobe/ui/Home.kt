@@ -236,8 +236,8 @@ private fun ColumnScope.Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Un
     BoxWithConstraints(Modifier.weight(1f)) {
         // La foto si vede sopra il look solo dove lo schermo è alto abbastanza.
         val aria = ((maxHeight - 480.dp) * 0.6f).coerceIn(0.dp, 150.dp)
-        Column(Modifier.fillMaxSize().padding(top = aria), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.fillMaxSize().padding(top = aria), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Oggi", Modifier.weight(1f), style = MaterialTheme.typography.displaySmall, color = Crema, maxLines = 1)
                 TextButton({ citta = true }) {
                     Icon(painterResource(R.drawable.ic_meteo), null, Modifier.size(20.dp), tint = Crema)

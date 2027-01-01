@@ -36,7 +36,7 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
     val tempo = previsioni?.del(data)
     Column(
         Modifier.fillMaxSize().navigationBarsPadding().padding(top = 12.dp, bottom = SottoBarra),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.padding(horizontal = 16.dp)) { Intestazione("Calendario", null, "Nuovo look", onNuovo) }
         // I giorni come pillole alte: tutta la colonna si tocca, quella scelta è piena.
@@ -54,8 +54,11 @@ fun Calendario(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo: (
                 }
             }
         }
-        Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
-        if (tempo != null) Text("${tempo.min}–${tempo.max}° · ${tempo.cielo}" + if (tempo.pioggia > 0) " · pioggia ${tempo.pioggia}%" else "", Modifier.padding(horizontal = 16.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Il tempo appartiene alla data: sta subito sotto.
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text((if (scelto == 0) "Oggi · " else "") + data.format(GIORNO).replaceFirstChar(Char::uppercase), style = MaterialTheme.typography.titleLarge)
+        if (tempo != null) Text("${tempo.min}–${tempo.max}° · ${tempo.cielo}" + if (tempo.pioggia > 0) " · pioggia ${tempo.pioggia}%" else "", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         ProposteDelGiorno(g, m, data, if (scelto == 0) occasione else null, tempo, onCapo)
     }
 }

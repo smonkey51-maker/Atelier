@@ -53,7 +53,7 @@ private fun quandoIndossato(volte: List<String>): String {
 private fun Dato(nome: String, valore: String, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Text(nome, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(valore, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(valore, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 

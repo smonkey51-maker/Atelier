@@ -35,7 +35,7 @@ private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Numeri")
 private fun Cartella(modifier: Modifier = Modifier, contenuto: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp), content = contenuto,
+        verticalArrangement = Arrangement.spacedBy(12.dp), content = contenuto,
     )
 }
 
@@ -139,7 +139,7 @@ fun Analisi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
     var scheda by rememberSaveable { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Intestazione("Analisi", null)
         Unite(SCHEDE, scheda, tenue = true) { scheda = it }

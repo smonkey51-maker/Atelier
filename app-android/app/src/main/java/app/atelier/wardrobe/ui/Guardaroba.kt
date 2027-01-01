@@ -127,7 +127,7 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
     }
     Column(
         Modifier.fillMaxSize().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = SottoBarra),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Intestazione("Guardaroba", g.capi.size, "Aggiungi un capo", onNuovo)
         val foto by m.daRitagliare.collectAsStateWithLifecycle()
