@@ -76,8 +76,8 @@ private val CAMPIONI = listOf(
 @Composable
 private fun Numero(quanti: Int, cosa: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("$quanti", Modifier.width(48.dp), fontSize = 28.sp, style = Cifre)
-        Text(cosa, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("$quanti", Modifier.widthIn(min = 36.dp).padding(end = 8.dp), fontSize = 28.sp, style = Cifre)
+        Text(cosa, fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -86,17 +86,17 @@ private fun ColumnScope.Utilizzo(g: Guardaroba, m: Modellino, onCapo: (String) -
     val usati = remember(g) { usatiDa(g.capi, LocalDate.now(), 30).size }
     val quota by animateFloatAsState(if (g.capi.isEmpty()) 0f else usati.toFloat() / g.capi.size, label = "quota")
     Cartella {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val fondo = MaterialTheme.colorScheme.outlineVariant
-            Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(108.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize().padding(6.dp)) {
-                    val tratto = Stroke(16.dp.toPx(), cap = StrokeCap.Round)
+                    val tratto = Stroke(13.dp.toPx(), cap = StrokeCap.Round)
                     drawArc(fondo, 0f, 360f, false, style = tratto)
                     drawArc(Salvia, -90f, 360f * quota, false, style = tratto)
                 }
-                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, style = Cifre, fontSize = 24.sp, lineHeight = 26.sp)
+                Text("${(quota * 100).toInt()}%\nin uso", textAlign = TextAlign.Center, style = Cifre, fontSize = 21.sp, lineHeight = 23.sp)
             }
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Numero(g.capi.size, "Capi totali")
                 Numero(usati, "Usati in 30 giorni")
                 Numero(g.capi.size - usati, "Poco utilizzati")

@@ -32,7 +32,7 @@ tocca() {
 scatta() { adb exec-out screencap -p > "foto/$1.png"; }
 
 scatta 1-copertina
-adb shell input swipe 500 1500 500 500 300; sleep 2; scatta 2-oggi
+adb shell input swipe 160 480 160 120 250; sleep 2; scatta 2-oggi
 tocca Guardaroba; scatta 3-guardaroba
 tocca "Camicia Oxford bianca"; scatta 4-capo; adb shell input keyevent 4; sleep 1
 tocca Look; scatta 5-look

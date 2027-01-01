@@ -1,5 +1,8 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.Brush
@@ -232,7 +235,11 @@ fun TestataPagina(titolo: String, onIndietro: () -> Unit, comandi: @Composable (
             onIndietro, Modifier.size(48.dp),
             colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = Crema),
         ) { Icon(painterResource(R.drawable.ic_indietro), "Indietro") }
-        Text(titolo, Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Un nome lungo si rimpicciolisce e va su due righe prima di tagliarsi.
+        Text(
+            titolo, Modifier.weight(1f).heightIn(max = 56.dp), style = MaterialTheme.typography.headlineMedium, lineHeight = 1.05.em, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 28.sp, stepSize = 1.sp),
+        )
         comandi()
     }
 }
