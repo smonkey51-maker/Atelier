@@ -1,5 +1,8 @@
 package app.atelier.wardrobe.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import android.animation.ValueAnimator
@@ -20,11 +23,10 @@ import androidx.compose.foundation.shape.CircleShape
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.produceState
 import app.atelier.wardrobe.installa
 import app.atelier.wardrobe.cercaAggiornamento
 import app.atelier.wardrobe.NuovaBuild
-import app.atelier.wardrobe.AggiornamentoAutomatico
+import app.atelier.wardrobe.PropostaAggiornamento
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,12 +63,14 @@ private val DENTRO = listOf("Capi", "Look", "Analisi")
 fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellino = viewModel()) {
     val g = m.guardaroba.collectAsStateWithLifecycle().value
     val contesto = LocalContext.current
-    val nuova by produceState<NuovaBuild?>(null) {
-        value = withContext(Dispatchers.IO) {
+    // A ogni apertura cerca una build nuova e la propone.
+    var nuova by remember { mutableStateOf<NuovaBuild?>(null) }
+    LaunchedEffect(Unit) {
+        nuova = withContext(Dispatchers.IO) {
             cercaAggiornamento(contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode)
         }
     }
-    nuova?.let { n -> AggiornamentoAutomatico(n.numero.toLong()) { installa(it, n) } }
+    nuova?.let { n -> PropostaAggiornamento(n.numero.toLong(), { nuova = null }) { installa(it, n) } }
     if (g == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return

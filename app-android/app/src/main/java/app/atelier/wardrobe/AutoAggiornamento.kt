@@ -4,88 +4,78 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.net.UnknownHostException
 
-private fun memoria(c: Context) = c.getSharedPreferences("auto_aggiornamento", Context.MODE_PRIVATE)
+private const val RIPROVA = "Qualcosa è andato storto. Riprova."
+
+/** Quante volte Android non ha installato (o si è annullato): la finestra smette di aspettare. */
+internal object Rifiuti {
+    var volte by mutableIntStateOf(0)
+}
+
+/** Cosa dire quando la ricerca o lo scaricamento non riescono. */
+internal fun spiega(e: Throwable): String = when (e) {
+    is UnknownHostException -> "Manca la connessione."
+    else -> RIPROVA
+}
 
 /**
- * Appena c'è una build nuova la scarica e la installa da sola, dicendolo. Ci prova da sé una volta
- * per build: se l'installazione viene annullata, poi propone il tasto invece di insistere.
- * `installa` scarica e consegna l'APK ad Android; gira fuori dal thread principale.
+ * La finestra «C’è una versione nuova», uguale in tutte le app: si sceglie «Aggiorna» e resta solo la
+ * barra, finché Android installa. `installa` scarica e consegna l'APK; gira fuori dal thread principale.
  */
 @Composable
-fun AggiornamentoAutomatico(build: Long, installa: (Context) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var consentito by remember { mutableStateOf(context.packageManager.canRequestPackageInstalls()) }
+fun PropostaAggiornamento(build: Long, onChiudi: () -> Unit, installa: (Context) -> Unit) {
+    val ctx = LocalContext.current
+    val ambito = rememberCoroutineScope()
     var inCorso by remember { mutableStateOf(false) }
     var errore by remember { mutableStateOf<String?>(null) }
-    var chiuso by remember(build) { mutableStateOf(false) }
-    // Si torna dalle Impostazioni di Android con il permesso appena dato.
-    LifecycleResumeEffect(Unit) {
-        consentito = context.packageManager.canRequestPackageInstalls()
-        onPauseOrDispose { }
-    }
-
-    fun avvia() {
-        if (inCorso) return
-        inCorso = true
-        errore = null
-        chiuso = false
-        scope.launch {
-            withContext(Dispatchers.IO) { runCatching { installa(context.applicationContext) } }
-                .onSuccess { memoria(context).edit().putLong("tentata", build).apply() }
-                .onFailure { errore = it.motivo("Aggiornamento non riuscito"); inCorso = false }
+    val prima = remember { Rifiuti.volte }
+    LaunchedEffect(Rifiuti.volte) {
+        if (Rifiuti.volte > prima) {
+            inCorso = false
+            errore = RIPROVA
         }
     }
-
-    LaunchedEffect(build, consentito) {
-        if (consentito && memoria(context).getLong("tentata", 0) < build) avvia()
-    }
-
-    if (chiuso) return
     AlertDialog(
-        onDismissRequest = { if (!inCorso) chiuso = true },
-        title = { Text(if (inCorso) "Sto aggiornando Atelier" else "Nuova versione di Atelier") },
+        onDismissRequest = { if (!inCorso) onChiudi() },
+        title = { Text("C’è una versione nuova") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    when {
-                        inCorso -> "Scarico e installo la build $build. L’app si chiuderà da sola: la riapri dalla notifica o dall’icona."
-                        errore != null -> "$errore"
-                        !consentito -> "Per aggiornarsi da sola, Atelier ha bisogno del permesso di installare app. Si dà una volta sola."
-                        else -> "La build $build è pronta da installare."
-                    },
-                )
-                if (inCorso) LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
+            if (inCorso) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else Text(errore ?: "La build $build si installa da sola. L’app si chiude: poi riaprila.")
         },
         confirmButton = {
             if (!inCorso) TextButton({
-                if (consentito) avvia()
-                else context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
-            }) { Text(if (consentito) "Aggiorna ora" else "Consenti") }
+                if (!ctx.packageManager.canRequestPackageInstalls()) {
+                    errore = "Prima consenti ad Atelier di installare app, poi torna qui."
+                    ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
+                } else {
+                    inCorso = true
+                    errore = null
+                    ambito.launch {
+                        withContext(Dispatchers.IO) { runCatching { installa(ctx.applicationContext) } }
+                            .onFailure { errore = spiega(it); inCorso = false }
+                    }
+                }
+            }) { Text("Aggiorna") }
         },
-        dismissButton = { TextButton({ chiuso = true }) { Text(if (inCorso) "Nascondi" else "Più tardi") } },
+        dismissButton = { if (!inCorso) TextButton(onChiudi) { Text("Più tardi") } },
     )
 }

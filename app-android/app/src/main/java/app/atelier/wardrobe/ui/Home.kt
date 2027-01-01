@@ -1,5 +1,7 @@
 package app.atelier.wardrobe.ui
 
+import app.atelier.wardrobe.PropostaAggiornamento
+import app.atelier.wardrobe.spiega
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.text.TextAutoSize
 import app.atelier.wardrobe.ultimaBuild
@@ -9,9 +11,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.material3.AlertDialog
-import android.provider.Settings
-import android.net.Uri
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.pager.VerticalPager
@@ -71,7 +70,7 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
         IconButton({ aperto = true }) { Icon(painterResource(R.drawable.ic_impostazioni), "Impostazioni", tint = Crema) }
         DropdownMenu(aperto, { aperto = false }) {
             Text("Impostazioni", Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.titleLarge)
-            DropdownMenuItem({ Text("Cerca aggiornamenti") }, { aperto = false; cerca = true })
+            DropdownMenuItem({ Text("Aggiornamenti") }, { aperto = false; cerca = true })
             DropdownMenuItem({ Text("Importa un file di capi") }, { aperto = false; onImporta() })
             DropdownMenuItem({ Text("Salva un backup") }, { aperto = false; onSalva() })
             val widget = remember { AppWidgetManager.getInstance(contesto) }
@@ -83,47 +82,30 @@ fun MenuProfilo(onImporta: () -> Unit, onSalva: () -> Unit) {
     }
 }
 
-/** La ricerca chiesta a mano: risponde subito, e dice anche quando non c'è niente di nuovo. */
+/** «Aggiornamenti»: cerca subito, e dice anche quando non c'è niente di nuovo. La build trovata la propone la finestra. */
 @Composable
 private fun CercaAggiornamenti(onChiudi: () -> Unit) {
     val contesto = LocalContext.current
     val scope = rememberCoroutineScope()
     val installata = remember { contesto.packageManager.getPackageInfo(contesto.packageName, 0).longVersionCode }
-    var cercata by remember { mutableStateOf<Result<NuovaBuild?>?>(null) }
-    var inCorso by remember { mutableStateOf(false) }
-    var errore by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { cercata = withContext(Dispatchers.IO) { runCatching { ultimaBuild(installata) } } }
-    val esito = cercata
-    val nuova = esito?.getOrNull()
+    var nuova by remember { mutableStateOf<NuovaBuild?>(null) }
+    var esito by remember { mutableStateOf("Cerco…") }
+    suspend fun cerca() {
+        esito = "Cerco…"
+        withContext(Dispatchers.IO) { runCatching { ultimaBuild(installata) } }
+            .onSuccess { nuova = it; if (it == null) esito = "Hai già l’ultima versione." }
+            .onFailure { esito = spiega(it) }
+    }
+    LaunchedEffect(Unit) { cerca() }
+    nuova?.let { n ->
+        PropostaAggiornamento(n.numero.toLong(), onChiudi) { installa(it, n) }
+        return
+    }
     AlertDialog(
         onDismissRequest = onChiudi,
         title = { Text("Aggiornamenti") },
-        text = {
-            Text(
-                when {
-                    errore != null -> errore!!
-                    inCorso -> "Scarico e installo: l’app si chiuderà da sola."
-                    esito == null -> "Cerco una versione nuova…"
-                    esito.isFailure -> "Non riesco a controllare: verifica la connessione."
-                    nuova != null -> "C’è la build ${nuova.numero}."
-                    else -> "Sei già all’ultima versione (build ${installata - 1000})."
-                },
-            )
-        },
-        confirmButton = {
-            if (nuova != null && !inCorso) TextButton({
-                if (!contesto.packageManager.canRequestPackageInstalls()) {
-                    contesto.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${contesto.packageName}")))
-                } else {
-                    inCorso = true
-                    errore = null
-                    scope.launch {
-                        withContext(Dispatchers.IO) { runCatching { installa(contesto.applicationContext, nuova) } }
-                            .onFailure { inCorso = false; errore = "Aggiornamento non riuscito. Riprova." }
-                    }
-                }
-            }) { Text("Aggiorna ora") }
-        },
+        text = { Text("Build installata: ${installata - 1000}.\n$esito") },
+        confirmButton = { TextButton({ scope.launch { cerca() } }) { Text("Cerca ora") } },
         dismissButton = { TextButton(onChiudi) { Text("Chiudi") } },
     )
 }

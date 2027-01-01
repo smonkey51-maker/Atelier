@@ -86,7 +86,7 @@ fun ColumnScope.ProposteDelGiorno(g: Guardaroba, m: Modellino, data: LocalDate, 
     HorizontalPager(
         pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = if (idee.size > 1) 40.dp else 16.dp), pageSpacing = 10.dp,
     ) { i ->
-        idee.getOrNull(i)?.let { p -> Carta(p, "${i + 1} di ${idee.size}", g.look.any { it.capi.toSet() == p.ids }, m, onCapo) }
+        idee.getOrNull(i)?.let { p -> Box(Modifier.compari(i)) { Carta(p, "${i + 1} di ${idee.size}", g.look.any { it.capi.toSet() == p.ids }, m, onCapo) } }
     }
     if (data == LocalDate.now()) {
         val davanti = idee[pagine.currentPage.coerceIn(idee.indices)]

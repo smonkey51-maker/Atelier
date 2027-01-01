@@ -151,8 +151,8 @@ fun Analisi(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
                 listOf(
                     listOf(g.capi.count { it.indossato.isEmpty() } to "Mai indossati", g.capi.count { it.inLavatrice } to "In lavatrice"),
                     listOf(g.capi.count { it.preferito } to "Pezzi iconici", g.look.size to "Look salvati"),
-                ).forEach { fila ->
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ).forEachIndexed { i, fila ->
+                    Row(Modifier.weight(1f).compari(i), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         fila.forEach { (quanti, cosa) -> Mattonella(quanti, cosa, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }

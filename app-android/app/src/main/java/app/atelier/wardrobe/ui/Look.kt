@@ -68,7 +68,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
         }
         val pagine = rememberPagerState { visibili.size }
         HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = if (visibili.size > 1) 56.dp else 16.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->
-            visibili.getOrNull(i)?.let { look -> SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) { onModifica(look.id) } }
+            visibili.getOrNull(i)?.let { look -> Box(Modifier.compari(i)) { SchedaLook(look, look.capi.mapNotNull { perId[it] }, m, onCapo) { onModifica(look.id) } } }
         }
     }
 }

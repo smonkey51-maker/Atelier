@@ -20,14 +20,8 @@ class MainActivity : ComponentActivity() {
         // L'app è sempre scura, come il sito: icone di sistema chiare.
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        Sottofondo.pianifica(this)
         if (savedInstanceState == null) scorciatoia = intent?.getStringExtra("apri")
         setContent { Tema { Atelier(scorciatoia, { scorciatoia = null }) } }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        Sottofondo.chiedi(this)
     }
 
     override fun onNewIntent(intent: Intent) {

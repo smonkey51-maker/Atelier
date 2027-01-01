@@ -81,16 +81,16 @@ fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val file = m.archivio.daMostrare(capo)
                 val piano = if (file.extension == "webp") Modifier.background(Carta).padding(20.dp) else Modifier
-                Foto(capo, file, Modifier.fillMaxWidth().height(altezzaFoto).clip(RoundedCornerShape(32.dp)).then(piano), lato = 900)
+                Foto(capo, file, Modifier.compari(0).fillMaxWidth().height(altezzaFoto).clip(RoundedCornerShape(32.dp)).then(piano), lato = 900)
                 listOf(
                     "Categoria" to capo.categoria, "Colore" to capo.colore, "Materiale" to capo.materiale, "Vestibilità" to capo.vestibilita,
                     "Stagione" to capo.stagione, "Occasioni" to capo.occasioni,
-                ).filter { it.second.isNotBlank() }.chunked(2).forEach { coppia ->
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ).filter { it.second.isNotBlank() }.chunked(2).forEachIndexed { i, coppia ->
+                    Row(Modifier.compari(i + 1).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         coppia.forEach { (nome, valore) -> Dato(nome, valore, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }
-                Dato("Indossato", quandoIndossato(capo.indossato), Modifier.fillMaxWidth())
+                Dato("Indossato", quandoIndossato(capo.indossato), Modifier.compari(4).fillMaxWidth())
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

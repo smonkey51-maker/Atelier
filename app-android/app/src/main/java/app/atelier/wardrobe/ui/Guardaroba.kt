@@ -149,7 +149,7 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
                 repeat(righe) { i ->
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val fila = mostrati.getOrNull(i).orEmpty()
-                        fila.forEach { c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight()) { onCapo(c.id) } }
+                        fila.forEachIndexed { j, c -> Tessera(c, m, Modifier.weight(1f).fillMaxHeight().compari(i * 3 + j)) { onCapo(c.id) } }
                         repeat(3 - fila.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
