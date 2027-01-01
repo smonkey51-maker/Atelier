@@ -31,8 +31,9 @@ fun ultimaBuild(installata: Long): NuovaBuild? {
     return NuovaBuild(numero, "https://github.com/smonkey51-maker/Atelier/releases/download/build-$numero/Atelier-$numero.apk")
 }
 
-/** Scarica l'APK e lo passa all'installatore di Android. Va chiamata fuori dal thread principale. */
-fun installa(contesto: Context, nuova: NuovaBuild) {
+/** Scarica l'APK e lo passa all'installatore di Android. Va chiamata fuori dal thread principale.
+ * Falso se in sottofondo l'app è stata riaperta nel frattempo: non si installa niente. */
+fun installa(contesto: Context, nuova: NuovaBuild, sottofondo: Boolean = false): Boolean {
     val c = URL(nuova.indirizzo).openConnection() as HttpURLConnection
     c.connectTimeout = 15_000
     c.readTimeout = 60_000
@@ -49,17 +50,23 @@ fun installa(contesto: Context, nuova: NuovaBuild) {
                 sessione.fsync(uscita)
             }
         }
+        if (sottofondo && !AggiornaDaSola.ferma(contesto)) {
+            sessione.abandon()
+            return false
+        }
         val esito = PendingIntent.getBroadcast(
-            contesto, id, Intent(contesto, EsitoInstallazione::class.java),
+            contesto, id, Intent(contesto, EsitoInstallazione::class.java).putExtra(AggiornaDaSola.SOTTOFONDO, sottofondo),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
         )
         sessione.commit(esito.intentSender)
     }
+    return true
 }
 
 /** Android chiede conferma, oppure spiega perché non ha installato. */
 class EsitoInstallazione : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (AggiornaDaSola.gestisce(context, intent)) return
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val conferma = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
