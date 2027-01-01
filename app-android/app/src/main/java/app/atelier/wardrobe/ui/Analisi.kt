@@ -32,9 +32,11 @@ import java.time.LocalDate
 private val SCHEDE = listOf("Utilizzo", "Colori", "Stagioni", "Numeri")
 
 @Composable
-private fun Cartella(modifier: Modifier = Modifier, contenuto: @Composable ColumnScope.() -> Unit) {
+private fun Cartella(modifier: Modifier = Modifier, inEvidenza: Boolean = false, contenuto: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp),
+        modifier.fillMaxWidth()
+            .then(if (inEvidenza) Modifier.alone(Color(0xFFD9B98A)) else Modifier.clip(RoundedCornerShape(32.dp)).background(MaterialTheme.colorScheme.surfaceContainer))
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp), content = contenuto,
     )
 }
@@ -85,7 +87,7 @@ private fun Numero(quanti: Int, cosa: String) {
 private fun ColumnScope.Utilizzo(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit) {
     val usati = remember(g) { usatiDa(g.capi, LocalDate.now(), 30).size }
     val quota by animateFloatAsState(if (g.capi.isEmpty()) 0f else usati.toFloat() / g.capi.size, label = "quota")
-    Cartella {
+    Cartella(inEvidenza = true) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val fondo = MaterialTheme.colorScheme.outlineVariant
             Box(Modifier.size(108.dp), contentAlignment = Alignment.Center) {
