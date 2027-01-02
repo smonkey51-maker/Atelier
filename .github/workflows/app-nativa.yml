@@ -43,7 +43,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: cp -r dist app-android/dist && cd app-android && sh prova-avvio.sh && (sh foto-sezioni.sh || true)
+          script: |
+            sh "$GITHUB_WORKSPACE/.github/aspetta-android.sh"
+            cp -r dist app-android/dist && cd app-android && sh prova-avvio.sh && (sh foto-sezioni.sh || true)
       - uses: actions/upload-artifact@v7
         if: always()
         with:
