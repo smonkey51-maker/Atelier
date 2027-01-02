@@ -72,7 +72,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
     }
     nuova?.let { n -> PropostaAggiornamento(n.numero.toLong(), { nuova = null }) { installa(it, n) } }
     if (g == null) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        Box(Modifier.passerella())
         return
     }
     var sezione by rememberSaveable { mutableIntStateOf(0) }
@@ -123,7 +123,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
 
     // Con una pagina aperta sopra, quello che c'è sotto non si legge con TalkBack.
     val coperta = if (pagina != null) Modifier.clearAndSetSemantics { } else Modifier
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.passerella()) {
         // Si cambia sezione in dissolvenza. La testata fa parte di ogni sezione, così la copertina
         // non viene schiacciata mentre sparisce.
         AnimatedContent(

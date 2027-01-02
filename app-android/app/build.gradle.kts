@@ -8,6 +8,7 @@ plugins {
 val numero = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
+    testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "app.atelier.wardrobe"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
@@ -49,6 +50,9 @@ android {
     }
 }
 
+// Le foto delle schermate si fanno solo su richiesta: -Pfoto=cartella
+tasks.withType<Test>().configureEach { providers.gradleProperty("foto").orNull?.let { systemProperty("foto", it) } }
+
 dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.compose)
@@ -66,4 +70,8 @@ dependencies {
     // Glance porta una versione vecchia, che nell'APK ridotto fa chiudere l'app all'avvio.
     implementation(libs.work.runtime)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

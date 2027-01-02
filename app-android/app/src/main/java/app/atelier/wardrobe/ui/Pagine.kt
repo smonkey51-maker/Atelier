@@ -34,13 +34,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.atelier.wardrobe.Modellino
 import app.atelier.wardrobe.R
 import app.atelier.wardrobe.dati.*
 
-val Fondo @Composable get() = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()
+/** Dietro a ogni pagina la modella della copertina, appena accennata: i testi restano crema su quasi nero. */
+@Composable
+fun Modifier.passerella(): Modifier = fillMaxSize().background(MaterialTheme.colorScheme.background)
+    .paint(painterResource(R.drawable.campagna), sizeToIntrinsics = false, contentScale = ContentScale.Crop, alpha = .17f)
+
+val Fondo @Composable get() = Modifier.passerella().systemBarsPadding()
 private val LEGGIBILE = DateTimeFormatter.ofPattern("d MMMM", Locale.ITALY)
 
 private fun quandoIndossato(volte: List<String>): String {
