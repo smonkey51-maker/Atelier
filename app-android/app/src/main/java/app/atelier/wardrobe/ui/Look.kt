@@ -64,7 +64,7 @@ fun LookSchermata(g: Guardaroba, m: Modellino, onCapo: (String) -> Unit, onNuovo
                 cerca, { cerca = it }, Modifier.fillMaxWidth(), singleLine = true, shape = CircleShape,
                 placeholder = { Text("Cerca look…") }, leadingIcon = { Icon(painterResource(R.drawable.ic_cerca), null) },
             )
-            if (visibili.isEmpty()) Text("Nessun look: creane uno con il più.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (visibili.isEmpty()) Text("Ancora nessun look. Tocca + in alto e mettine insieme uno con i tuoi capi.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val pagine = rememberPagerState { visibili.size }
         HorizontalPager(pagine, Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = if (visibili.size > 1) 56.dp else 16.dp), pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { i ->

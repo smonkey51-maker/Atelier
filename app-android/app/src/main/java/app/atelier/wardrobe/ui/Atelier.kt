@@ -171,7 +171,7 @@ fun Atelier(scorciatoia: String? = null, consumata: () -> Unit = {}, m: Modellin
             ) {
                 val chiudi = { pagina = null }
                 when (p) {
-                    "nuovo" -> NuovoCapo(m, chiudi)
+                    "nuovo" -> NuovoCapo(m, onChiudi = chiudi)
                     "look" -> Studio(g, null, m, chiudi)
                     else -> if (p.startsWith("look:")) g.look.find { "look:${it.id}" == p }?.let { Studio(g, it, m, chiudi) } else g.capi.find { "capo:${it.id}" == p }?.let { Scheda(it, m, chiudi) }
                 }

@@ -242,7 +242,7 @@ private fun ColumnScope.Oggi(g: Guardaroba, m: Modellino, onCapo: (String) -> Un
                 TextButton({ citta = true }) {
                     Icon(painterResource(R.drawable.ic_meteo), null, Modifier.size(20.dp), tint = Crema)
                     Text(
-                        when { luogo == null -> "Aggiungi la città"; tempo == null -> luogo!!.nome; else -> "${tempo.min}–${tempo.max}° · ${tempo.cielo}" },
+                        when { luogo == null -> "Meteo: scegli la città"; tempo == null -> luogo!!.nome; else -> "${tempo.min}–${tempo.max}° · ${tempo.cielo}" },
                         Modifier.padding(start = 8.dp), color = Crema, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
