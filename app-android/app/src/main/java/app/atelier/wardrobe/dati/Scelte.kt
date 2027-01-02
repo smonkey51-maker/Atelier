@@ -1,7 +1,7 @@
 package app.atelier.wardrobe.dati
 
 private const val SEMPRE = "Tutto l'anno"
-val STAGIONI = listOf("Primavera", "Estate", "Autunno", "Inverno", SEMPRE)
+val STAGIONI = listOf(SEMPRE, "Primavera", "Estate", "Autunno", "Inverno")
 
 /** Le schede tengono stagioni e occasioni in una riga sola, separate da virgole: la stessa che legge il sito. */
 private fun voci(testo: String) = testo.split(",").map { it.trim() }.filter { it.isNotEmpty() }
