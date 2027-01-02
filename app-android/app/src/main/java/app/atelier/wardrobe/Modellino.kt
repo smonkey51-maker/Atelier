@@ -215,12 +215,21 @@ class Modellino(app: Application) : AndroidViewModel(app) {
     private fun Guardaroba.conCapo(id: String, f: (Capo) -> Capo) =
         copy(capi = capi.map { if (it.id == id) f(it).copy(updatedAt = System.currentTimeMillis()) else it })
 
-    fun aggiungi(tipo: String, categoria: String, colore: String, stagione: String, foto: Uri?) =
-        modifica("Non sono riuscito a salvare il capo") {
-            val id = UUID.randomUUID().toString()
-            if (foto != null) archivio.salvaFoto(id, foto)
+    /** Aggiunge il capo, o corregge quello con quell'identificativo; una foto nuova torna a farsi togliere lo sfondo. */
+    fun salvaCapo(id: String?, tipo: String, categoria: String, colore: String, stagione: String, occasioni: String, foto: Uri?) =
+        modifica("Non sono riuscito a salvare il capo") { g ->
             val adesso = System.currentTimeMillis()
-            it.copy(capi = it.capi + Capo(id, categoria, tipo.trim(), colore.trim(), stagione = stagione.trim(), createdAt = adesso, updatedAt = adesso))
+            val prima = g.capi.find { it.id == id } ?: Capo(UUID.randomUUID().toString(), createdAt = adesso)
+            if (foto != null) {
+                archivio.salvaFoto(prima.id, foto)
+                archivio.ritaglio(prima.id).delete()
+                richiesteRitaglio.trySend(Unit)
+            }
+            val dopo = prima.copy(
+                tipo = tipo.trim(), categoria = categoria, colore = colore.trim(), stagione = stagione.trim(), occasioni = occasioni.trim(), updatedAt = adesso,
+                ritaglio = if (foto != null) 0 else prima.ritaglio, fotoOriginale = foto == null && prima.fotoOriginale,
+            )
+            g.copy(capi = if (g.capi.any { it.id == dopo.id }) g.capi.map { if (it.id == dopo.id) dopo else it } else g.capi + dopo)
         }
 
     fun preferito(id: String) = modifica { g -> g.conCapo(id) { it.copy(preferito = !it.preferito) } }

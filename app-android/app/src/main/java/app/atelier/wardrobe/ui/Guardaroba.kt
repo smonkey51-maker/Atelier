@@ -114,7 +114,7 @@ fun GuardarobaSchermata(g: Guardaroba, m: Modellino, libero: Boolean, onCapo: (S
         }
     }
     val daLavare = remember(g) { g.capi.count { it.inLavatrice } }
-    val vuoto = if (g.capi.isEmpty()) "Il guardaroba è vuoto: importa i capi dal menu in alto." else if (stato == "In lavatrice" && daLavare == 0) "Niente in lavatrice." else "Nessun capo con questi filtri."
+    val vuoto = if (g.capi.isEmpty()) "Il guardaroba è vuoto. Tocca + in alto e fotografa il primo capo." else if (stato == "In lavatrice" && daLavare == 0) "Niente in lavatrice." else "Nessun capo con questi filtri."
     val riga: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
     if (tutti) {
         LazyVerticalGrid(

@@ -1,5 +1,6 @@
 package app.atelier.wardrobe.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.Role
@@ -60,6 +61,12 @@ private fun Dato(nome: String, valore: String, modifier: Modifier) {
 /** La scheda di un capo: foto grande, caratteristiche a due a due e i comandi sempre a portata di dito. */
 @Composable
 fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
+    var modifica by rememberSaveable(capo.id) { mutableStateOf(false) }
+    if (modifica) {
+        BackHandler { modifica = false }
+        NuovoCapo(m, capo) { modifica = false }
+        return
+    }
     var conferma by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     Column(Fondo.padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -70,6 +77,7 @@ fun Scheda(capo: Capo, m: Modellino, onIndietro: () -> Unit) {
             Box {
                 IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_altro), "Altro") }
                 DropdownMenu(menu, { menu = false }) {
+                    DropdownMenuItem({ Text("Modifica") }, { menu = false; modifica = true })
                     val senzaSfondo = m.archivio.daMostrare(capo).extension == "webp"
                     if (m.archivio.foto(capo.id).exists()) DropdownMenuItem({ Text(if (senzaSfondo) "Usa la foto originale" else "Togli lo sfondo") }, { menu = false; m.usaOriginale(capo.id, senzaSfondo) })
                     DropdownMenuItem({ Text("Elimina il capo", color = MaterialTheme.colorScheme.error) }, { menu = false; conferma = true })
@@ -130,17 +138,30 @@ fun Campo(valore: String, nome: String, modifier: Modifier = Modifier, onCambia:
     OutlinedTextField(valore, onCambia, modifier.fillMaxWidth(), label = { Text(nome, maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true, shape = RoundedCornerShape(20.dp))
 }
 
+/** Una domanda con le sue risposte a pillole; se ne può scegliere più d'una. */
 @Composable
-fun NuovoCapo(m: Modellino, onChiudi: () -> Unit) {
-    var tipo by rememberSaveable { mutableStateOf("") }
-    var categoria by rememberSaveable { mutableStateOf(CATEGORIE.first()) }
-    var colore by rememberSaveable { mutableStateOf("") }
-    var stagione by rememberSaveable { mutableStateOf("") }
+private fun Domanda(testo: String, voci: List<String>, scelta: (String) -> Boolean, onTocca: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(testo, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
+            items(voci) { v -> FilterChip(scelta(v), { onTocca(v) }, { Text(v) }, shape = if (scelta(v)) CircleShape else RoundedCornerShape(12.dp)) }
+        }
+    }
+}
+
+/** Un capo nuovo, oppure quello già nel guardaroba da correggere. */
+@Composable
+fun NuovoCapo(m: Modellino, daCorreggere: Capo? = null, onChiudi: () -> Unit) {
+    var tipo by rememberSaveable { mutableStateOf(daCorreggere?.tipo.orEmpty()) }
+    var categoria by rememberSaveable { mutableStateOf(daCorreggere?.categoria ?: CATEGORIE.first()) }
+    var colore by rememberSaveable { mutableStateOf(daCorreggere?.colore.orEmpty()) }
+    var stagione by rememberSaveable { mutableStateOf(daCorreggere?.stagione.orEmpty()) }
+    var occasioni by rememberSaveable { mutableStateOf(daCorreggere?.occasioni.orEmpty()) }
     var foto by rememberSaveable { mutableStateOf<Uri?>(null) }
     val scegli = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) foto = it }
     val immagine = anteprima(foto)
     Column(Fondo.imePadding().padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.padding(horizontal = 16.dp)) { TestataPagina("Nuovo capo", onChiudi) }
+        Box(Modifier.padding(horizontal = 16.dp)) { TestataPagina(if (daCorreggere == null) "Nuovo capo" else "Modifica il capo", onChiudi) }
         BoxWithConstraints(Modifier.weight(1f)) {
             val altezzaFoto = (maxHeight * 0.45f).coerceAtLeast(160.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -150,22 +171,27 @@ fun NuovoCapo(m: Modellino, onChiudi: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     if (immagine != null) Image(immagine, "Foto scelta, tocca per cambiarla", Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-                    else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    else if (daCorreggere != null && m.archivio.daMostrare(daCorreggere).exists()) {
+                        Foto(daCorreggere, m.archivio.daMostrare(daCorreggere), Modifier.matchParentSize(), lato = 900)
+                        Text(
+                            "Tocca per cambiare foto",
+                            Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(CircleShape).background(Inchiostro.copy(alpha = 0.8f)).padding(horizontal = 14.dp, vertical = 6.dp),
+                            color = Crema, style = MaterialTheme.typography.labelMedium,
+                        )
+                    } else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(64.dp).clip(CircleShape).background(Salvia), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_piu), null, tint = Inchiostro) }
                         Text("Scegli una foto", fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (immagine != null) Text("Dopo il salvataggio tolgo lo sfondo. L'originale resta.", Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Campo(tipo, "Tipo, per esempio Camicia bianca", Modifier.padding(horizontal = 16.dp)) { tipo = it }
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 16.dp)) {
-                    items(CATEGORIE) { c -> FilterChip(categoria == c, { categoria = c }, { Text(c) }, shape = if (categoria == c) CircleShape else RoundedCornerShape(12.dp)) }
-                }
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Campo(colore, "Colore", Modifier.weight(1f)) { colore = it }
-                    Campo(stagione, "Stagione", Modifier.weight(1f)) { stagione = it }
-                }
+                Campo(tipo, "Che capo è? Es. Camicia bianca", Modifier.padding(horizontal = 16.dp)) { tipo = it }
+                Domanda("Dove lo metti?", CATEGORIE, { it == categoria }) { categoria = it }
+                Campo(colore, "Colore", Modifier.padding(horizontal = 16.dp)) { colore = it }
+                Domanda("Quando lo porti?", STAGIONI, { inElenco(stagione, it) }) { stagione = toccaStagione(stagione, it) }
+                Domanda("Per quali occasioni?", Occasione.entries.map { it.nome }, { o -> Occasione.entries.first { it.nome == o }.parole.containsMatchIn(occasioni) }) { occasioni = toccaOccasione(occasioni, it) }
             }
         }
-        Button({ m.aggiungi(tipo, categoria, colore, stagione, foto); onChiudi() }, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp), enabled = tipo.isNotBlank()) { TestoTasto("Salva il capo") }
+        if (tipo.isBlank()) Text("Scrivi che capo è, poi puoi salvarlo.", Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button({ m.salvaCapo(daCorreggere?.id, tipo, categoria, colore, stagione, occasioni, foto); onChiudi() }, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(56.dp), enabled = tipo.isNotBlank()) { TestoTasto(if (daCorreggere == null) "Salva il capo" else "Salva le modifiche") }
     }
 }
